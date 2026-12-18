@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>NeuralSeek · Social diagram 1080×1350</title>
+<meta name="ns-template" content="social-diagram">
+<link rel="stylesheet" href="../tokens/brand.css">
+<style>
+/* LOCKED LAYOUT. Do not edit. Change only text inside [data-slot] and the frame attributes.
+   Recipe IMG-DIAGRAM (winners I-1, I-3, I-6): explains architecture or a flow. Not product UI. */
+.fmt-post .eyebrow{position:absolute;left:80px;top:80px;font-size:24px;max-width:920px}
+.fmt-post .copy{position:absolute;left:80px;right:80px;top:150px}
+.fmt-post .headline{font-size:80px}
+.fmt-post .headline[data-size=m]{font-size:72px}
+.fmt-post .headline[data-size=s]{font-size:64px}
+.fmt-post .sub{font-size:30px;margin-top:24px;max-width:860px}
+.fmt-post .sub:empty{display:none}
+.fmt-post .logo{position:absolute;left:80px;bottom:80px;width:250px}
+.fmt-post .meta{position:absolute;right:80px;bottom:86px;font-size:20px}
+.fmt-post .meta:empty{display:none}
+.fmt-dgm{--scrim:linear-gradient(180deg,rgba(var(--s),var(--sa)) 0%,rgba(var(--s),calc(var(--sa)*.8)) 38%,rgba(var(--s),calc(var(--sa)*.55)) 100%);
+  --wire:color-mix(in srgb,var(--fg) 55%,transparent);--dash:color-mix(in srgb,var(--fg) 40%,transparent)}
+.fmt-dgm .diagram{position:absolute;left:80px;right:80px;top:540px;bottom:190px;display:flex;align-items:center;justify-content:center}
+
+/* boxes: glass, Albert Sans; one solid violet block max (.hl); mono label inside (<small>) */
+.fmt-dgm .node{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:190px;padding:18px 28px;
+  background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:12px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  font:500 28px/1.2 var(--font-body);color:var(--fg);text-align:center;white-space:nowrap}
+.fmt-dgm .node small{display:block;margin-top:6px;font:500 16px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fmt-dgm .node.hl{background:var(--btn-bg);border-color:transparent;color:var(--btn-fg)}
+.fmt-dgm .node.hl small{color:inherit;opacity:.75}
+.fmt-dgm .note{position:absolute;left:100%;top:50%;transform:translateY(-50%);padding-left:64px;white-space:nowrap;
+  font:500 18px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--kp);
+  background:linear-gradient(var(--dash),var(--dash)) 10px center/44px 2px no-repeat}
+
+/* boundary (I-1): dashed frame + mono label. Empty label = no frame. */
+.fmt-dgm .bound{position:relative;padding:64px 56px 44px;border:2px dashed var(--dash);border-radius:16px}
+.fmt-dgm .bound-label{position:absolute;left:28px;top:20px;font:500 18px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--kp)}
+.fmt-dgm .bound:has(.bound-label:empty){border-color:transparent;padding:0;width:100%}
+
+/* layout: flow (I-1, I-6). Rows top → bottom; a row with 2–3 boxes fans in/out automatically. */
+.fmt-dgm .flow{width:100%;list-style:none;display:flex;flex-direction:column;align-items:center;gap:64px}
+.fmt-dgm .flow>li{position:relative;display:flex;gap:28px;justify-content:center}
+.fmt-dgm .flow>li+li::before{content:'';position:absolute;left:50%;top:-64px;height:64px;width:2px;background:var(--wire);transform:translateX(-50%)}
+.fmt-dgm .flow>li:has(>.node+.node)+li::before{top:-32px;height:32px}
+.fmt-dgm .flow>li+li:has(>.node+.node)::before{top:-64px;height:32px}
+.fmt-dgm .flow>li:has(>.node+.node)+li:has(>.node+.node)::before{top:-64px;height:64px;display:none}
+.fmt-dgm .flow>li:has(>.node+.node):not(:first-child)>.node::before,
+.fmt-dgm .flow>li:has(>.node+.node):not(:last-child)>.node::after{content:'';position:absolute;left:-15px;right:-15px;height:32px;box-sizing:border-box;
+  background:linear-gradient(var(--wire),var(--wire)) center/2px 100% no-repeat}
+.fmt-dgm .flow>li:has(>.node+.node):not(:first-child)>.node::before{top:-33px;border-top:2px solid var(--wire)}
+.fmt-dgm .flow>li:has(>.node+.node):not(:last-child)>.node::after{bottom:-33px;border-bottom:2px solid var(--wire)}
+.fmt-dgm .flow>li:has(>.node+.node):not(:first-child)>.node:first-child::before,.fmt-dgm .flow>li:has(>.node+.node):not(:last-child)>.node:first-child::after{left:50%;background-position:left}
+.fmt-dgm .flow>li:has(>.node+.node):not(:first-child)>.node:last-child::before,.fmt-dgm .flow>li:has(>.node+.node):not(:last-child)>.node:last-child::after{right:50%;background-position:right}
+
+/* layout: hub (I-3). Up to 8 sources on a rail → one violet hub. */
+.fmt-dgm .hubwrap{display:flex;align-items:center}
+.fmt-dgm .sources{list-style:none;position:relative;display:flex;flex-direction:column;gap:14px;padding-right:128px}
+.fmt-dgm .sources>li{position:relative;height:56px;display:flex;align-items:center;justify-content:center;padding:0 32px;
+  background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:999px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  font:500 26px/1 var(--font-body);color:var(--fg);white-space:nowrap}
+.fmt-dgm .sources>li::after{content:'';position:absolute;left:100%;top:50%;width:64px;height:2px;background:var(--wire)}
+.fmt-dgm .sources::after{content:'';position:absolute;right:64px;top:28px;bottom:28px;width:2px;background:var(--wire)}
+.fmt-dgm .sources::before{content:'';position:absolute;right:0;top:50%;width:64px;height:2px;background:var(--wire)}
+.fmt-dgm .hubnode{padding:36px 48px;font:600 40px/1.1 var(--font-display);letter-spacing:-.02em}
+.fmt-dgm .hubnode small{font-size:16px}
+
+.fmt-dgm .flow-only,.fmt-dgm .hub-only{display:none}
+.fmt-dgm[data-layout=flow] .flow-only,.fmt-dgm[data-layout=hub] .hub-only{display:flex}
+/* key phrase in blue (brand guidelines Ice #5281F4): light palettes only (dawn, ice, white), JSON "_kp":"blue". Check the word stays legible over the texture. */
+.frame[data-kp=blue]:is([data-palette=dawn],[data-palette=ice],[data-palette=white]){--kp:#5281F4}
+</style></head>
+<body class="ns-doc">
+
+<!--
+  FRAME ATTRIBUTES
+  data-palette : night | dawn | aurora | bloom | ice   (winners: Night silk I-1, Aurora streak I-3, Dawn silk I-6)
+  data-texture : silk | streak | ribbon
+  data-layout  : flow | hub
+  Headline: max 2 lines, ONE <span class="kp">. Sub optional ("" hides it). Meta = mono footer ("" hides it).
+
+  flow  → slot "nodes": <li> per row, each with 1–3 <b class="node">Name<small>label</small></b>.
+          One box may carry class "hl" (solid violet). Side label: <span class="note">Refused</span> inside a box (only without boundary).
+          Slot "boundary": label of the dashed frame (e.g. "Your network"); "" = no frame.
+  hub   → slot "sources": <li>Name</li> (max 8). Slot "hub": hub text, optional <small>.
+  No icons, no emojis, no third-party logos (names as text only, organic posts).
+-->
+
+<div class="frame fmt-post fmt-dgm" data-palette="night" data-texture="silk" data-layout="flow">
+  <div class="eyebrow" data-slot="eyebrow">On-prem deployment</div>
+  <div class="copy">
+    <h1 class="headline" data-slot="headline" data-max-lines="2">NeuralSeek, running <span class="kp">inside your network</span></h1>
+    <p class="sub" data-slot="sub" data-max-lines="2"></p>
+  </div>
+  <div class="diagram">
+    <div class="bound flow-only">
+      <div class="bound-label" data-slot="boundary">Your network</div>
+      <ul class="flow" data-slot="nodes">
+        <li><b class="node">Documents<small>KB</small></b><b class="node">Databases<small>SQL</small></b><b class="node">Apps<small>API</small></b></li>
+        <li><b class="node hl">NeuralSeek<small>Governed runtime</small></b></li>
+        <li><b class="node">Your LLM<small>Self-hosted</small></b></li>
+      </ul>
+    </div>
+    <div class="hubwrap hub-only">
+      <ul class="sources" data-slot="sources"><li>Source one</li><li>Source two</li><li>Source three</li></ul>
+      <div class="node hl hubnode" data-slot="hub">mAIstro<small>Agent</small></div>
+    </div>
+  </div>
+  <div class="logo"></div>
+  <div class="meta foot" data-slot="meta">Governed AI, in production</div>
+</div>
+
+</body></html>

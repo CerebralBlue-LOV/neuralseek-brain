@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>NeuralSeek · Partner lockup 16:9 (1920×1080)</title>
+<meta name="ns-template" content="social-partner-16x9">
+<link rel="stylesheet" href="../tokens/brand.css">
+<style>
+/* LOCKED LAYOUT. Do not edit. Change only text inside [data-slot] and the frame attributes.
+   Recipe IMG-PARTNER-169 (winners I-8, I-9): centered lockup, logos same height joined by "×". */
+.fmt-partner{--scrim:linear-gradient(rgba(var(--s),calc(var(--sa)*.75)),rgba(var(--s),calc(var(--sa)*.75)))}
+.fmt-partner .stack{position:absolute;left:160px;right:160px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.fmt-partner .eyebrow{font-size:28px;color:var(--kp)}
+.fmt-partner .lockup{display:flex;align-items:center;justify-content:center;gap:64px;height:120px;margin-top:64px}
+.fmt-partner .lockup .logo{height:96px;width:auto;flex:none}
+.fmt-partner .times{font:400 64px/1 var(--font-body);color:var(--fg);opacity:.7}
+.fmt-partner .partner-logo{height:96px;width:auto;max-width:600px;object-fit:contain}
+.fmt-partner .partner-logo[src=""],.fmt-partner .partner-logo:not([src]){display:none}
+.fmt-partner .partner-name{font:600 80px/1 var(--font-display);letter-spacing:-.02em;color:var(--fg);white-space:nowrap}
+.fmt-partner .partner-name:empty{display:none}
+.fmt-partner .headline{font-size:72px;margin-top:72px;max-width:1400px}
+.fmt-partner .sub{font-size:34px;margin-top:28px;max-width:1300px}
+.fmt-partner .headline:empty,.fmt-partner .sub:empty,.fmt-partner .meta:empty{display:none}
+.fmt-partner .headline:not(:empty)+.sub{margin-top:24px}
+.fmt-partner .lockup+.headline:empty+.sub{margin-top:64px}
+.fmt-partner .meta{position:absolute;left:160px;right:160px;bottom:72px;text-align:center;font-size:22px}
+/* key phrase in blue (brand guidelines Ice #5281F4): light palettes only (dawn, ice, white), JSON "_kp":"blue". Check the word stays legible over the texture. */
+.frame[data-kp=blue]:is([data-palette=dawn],[data-palette=ice],[data-palette=white]){--kp:#5281F4}
+</style></head>
+<body class="ns-doc">
+
+<!--
+  FRAME ATTRIBUTES
+  data-palette : night (default, I-8/I-9) | aurora | bloom | dawn | ice
+  data-texture : silk | streak | ribbon
+  Slots: eyebrow (violet mono, e.g. "Strategic partnership"), partner_logo (img src, partner's own logo
+  file: white/mono version on dark, colored version on light, trimmed of padding) OR partner (name as text
+  when no logo file), headline (optional, ONE <span class="kp">, "" hides it), sub (one line), meta (optional footer).
+  Partner color only inside its logo. Client/partner names need approval before posting.
+-->
+
+<div class="frame fmt-video fmt-partner" data-palette="night" data-texture="silk">
+  <div class="stack">
+    <div class="eyebrow" data-slot="eyebrow">Strategic partnership</div>
+    <div class="lockup">
+      <div class="logo"></div>
+      <span class="times">×</span>
+      <img class="partner-logo" data-slot="partner_logo" src="" alt="">
+      <span class="partner-name" data-slot="partner">Partner</span>
+    </div>
+    <h1 class="headline" data-slot="headline" data-max-lines="2"></h1>
+    <p class="sub" data-slot="sub" data-max-lines="1">Governed AI agents next to the data they answer from.</p>
+  </div>
+  <div class="meta foot" data-slot="meta">neuralseek.ai</div>
+</div>
+
+</body></html>

@@ -20,6 +20,9 @@ summary: >-
 | LinkedIn / Instagram post (event, webinar, quote, announcement) | `social-post.html` · `data-layout="text"` | 1080×1350 | PNG |
 | Company-page product post with a real screenshot | `social-post.html` · `data-layout="product"` | 1080×1350 | PNG |
 | Partner post (NeuralSeek × partner) | `social-post.html` · `data-layout="partner"` | 1080×1350 | PNG |
+| Diagram: architecture, flow or hub (explains, not UI) | `social-diagram.html` · `data-layout="flow"` or `"hub"` | 1080×1350 | PNG |
+| Partner lockup 16:9 (logo × logo, centered) | `social-partner-16x9.html` | 1920×1080 | PNG |
+| Builder / customer spotlight (quote + real mAIstro nodes) | `social-spotlight.html` | 1080×1350 | PNG |
 | Link post, blog share, text-heavy post | `social-landscape.html` | 1200×627 | PNG |
 | Deck (cover, section, content, statement, close) | `deck.html` | 1920×1080 | PDF (one page per slide) |
 | Solution brief, one-pager, partner brief | `one-pager.html` | Letter, 2 pages | PDF |
@@ -58,6 +61,7 @@ Never change: the `<style>` block, `tokens/brand.css`, sizes, positions, fonts, 
 - Decks: `night` + `dawn` only, max 2 backgrounds.
 - PDFs: white, no texture.
 - Email: dawn silk, dawn ribbon or ice silk.
+- Key phrase in blue (#5281F4, from the Ice palette): only in headlines on light palettes (dawn, ice, white), JSON `"_kp":"blue"`, and only if the word stays legible over the texture. Otherwise violet.
 
 ## 4. Render and check
 
