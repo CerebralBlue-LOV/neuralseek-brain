@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>NeuralSeek · Builder / customer spotlight 1080×1350</title>
+<meta name="ns-template" content="social-spotlight">
+<link rel="stylesheet" href="../tokens/brand.css">
+<style>
+/* LOCKED LAYOUT. Do not edit. Change only text inside [data-slot] and the frame attributes.
+   Recipe IMG-SPOTLIGHT (winner I-5): white page + Ice band, quote in the builder's voice,
+   their real mAIstro nodes cascading with elbow connectors, small square photo. */
+.fmt-spot .eyebrow{position:absolute;left:80px;top:80px;font-size:24px;max-width:920px}
+.fmt-spot .copy{position:absolute;left:80px;right:80px;top:150px}
+.fmt-spot .headline{font-size:64px;line-height:1.1}
+.fmt-spot .headline[data-size=s]{font-size:56px}
+.fmt-spot .who{display:flex;align-items:center;gap:24px;margin-top:40px}
+.fmt-spot .photo{width:96px;height:96px;border-radius:8px;object-fit:cover;flex:none;border:1px solid var(--win-bd)}
+.fmt-spot .photo[src=""],.fmt-spot .photo:not([src]){display:none}
+.fmt-spot .name{font:500 28px/1.2 var(--font-body);color:var(--fg)}
+.fmt-spot .role{font:400 22px/1.3 var(--font-body);color:var(--muted);margin-top:4px}
+.fmt-spot .band{position:absolute;left:0;right:0;top:640px;bottom:0;background:url('../../textures/social/ice-silk.jpg') center 30%/cover no-repeat}
+.fmt-spot[data-texture=streak] .band{background-image:url('../../textures/social/ice-streak.jpg')}
+.fmt-spot[data-texture=ribbon] .band{background-image:url('../../textures/social/ice-ribbon.jpg')}
+.fmt-spot .nodes{position:absolute;left:0;top:0;right:0;bottom:0}
+.fmt-spot .nd{position:absolute;width:460px;height:132px}
+.fmt-spot .nd img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top;border-radius:8px;border:1px solid var(--win-bd);background:#fff}
+.fmt-spot .nd:has(img[src=""]){display:none}
+.fmt-spot .nd1{left:120px;top:700px}
+.fmt-spot .nd2{left:300px;top:880px}
+.fmt-spot .nd3{left:480px;top:1060px}
+/* elbow connector: from 60px inside the previous node's bottom edge to the left edge of this node */
+.fmt-spot .nd2::before,.fmt-spot .nd3::before{content:'';position:absolute;left:-120px;top:-48px;width:120px;height:114px;
+  border-left:2px solid var(--muted);border-bottom:2px solid var(--muted);border-bottom-left-radius:14px;box-sizing:border-box}
+.fmt-spot .logo{position:absolute;left:80px;bottom:80px;width:250px}
+.fmt-spot .meta{position:absolute;right:80px;bottom:86px;font-size:20px}
+.fmt-spot .meta:empty{display:none}
+/* key phrase in blue (brand guidelines Ice #5281F4): light palettes only (dawn, ice, white), JSON "_kp":"blue". Check the word stays legible over the texture. */
+.frame[data-kp=blue]:is([data-palette=dawn],[data-palette=ice],[data-palette=white]){--kp:#5281F4}
+</style></head>
+<body class="ns-doc">
+
+<!--
+  FRAME ATTRIBUTES
+  data-palette : white (locked: the page is white, the band is always Ice)
+  data-texture : silk (default) | streak | ribbon   → texture of the Ice band
+  Slots:
+    eyebrow   "Builder spotlight" / "Customer spotlight"
+    headline  the person's own words, in quotes, max 3 lines, ONE <span class="kp"> (violet; blue only if it stays legible, brand gate)
+    photo     real photo of the person (square crop). "" hides it. Never stock or AI people.
+    name, role
+    node1..3  real crops of THEIR mAIstro nodes (2x capture, ~3.5:1, card only: no arrows or connector tips). Leave node3 "" for two nodes.
+    meta      optional footer
+-->
+
+<div class="frame fmt-post fmt-spot" data-palette="white" data-texture="silk">
+  <div class="band"></div>
+  <div class="eyebrow" data-slot="eyebrow">Builder spotlight</div>
+  <div class="copy">
+    <h1 class="headline" data-slot="headline" data-max-lines="3">“I built a governed agent <span class="kp">in one afternoon</span>”</h1>
+    <div class="who">
+      <img class="photo" data-slot="photo" src="" alt="">
+      <div><div class="name" data-slot="name">Builder Name</div><div class="role" data-slot="role">Role, Company</div></div>
+    </div>
+  </div>
+  <div class="nodes">
+    <div class="nd nd1"><img data-slot="node1" src="../examples-content/assets/node-text.png" alt=""></div>
+    <div class="nd nd2"><img data-slot="node2" src="../examples-content/assets/node-kb-search.png" alt=""></div>
+    <div class="nd nd3"><img data-slot="node3" src="../examples-content/assets/node-send-to-llm.png" alt=""></div>
+  </div>
+  <div class="logo"></div>
+  <div class="meta foot" data-slot="meta"></div>
+</div>
+
+</body></html>
