@@ -1,7 +1,7 @@
 # Contributing to the NeuralSeek Central Brain
 
 This repository is the canonical public knowledge base for
-[NeuralSeek](https://neuralseek.ai). It uses a **single-writer model**:
+[NeuralSeek](https://neuralseek.com). It uses a **single-writer model**:
 Lawrence ([lawrence@neuralseek.com](mailto:lawrence@neuralseek.com))
 is the only person who pushes to `main`. Everyone else contributes
 via pull request.

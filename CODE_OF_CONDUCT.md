@@ -3,7 +3,7 @@
 ## Our standard
 
 The NeuralSeek Central Brain is a public knowledge base maintained by
-[NeuralSeek](https://neuralseek.ai). We expect everyone interacting
+[NeuralSeek](https://neuralseek.com). We expect everyone interacting
 with this repository — through issues, pull requests, discussions, or
 external citation — to act with professionalism and respect.
 
