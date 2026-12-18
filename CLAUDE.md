@@ -123,7 +123,7 @@ This section applies when the agent is **Claude Code** (the Anthropic CLI). Othe
 
 ### Useful context already saved in your project memory
 
-If you're resuming a Claude Code session, check `~/.claude/projects/-Users-neuralseek-lawrence-Desktop-All-NeuralSeek/memory/MEMORY.md` — Lawrence's role, the central-brain project intent, and the canonical NeuralSeek domain (`neuralseek.ai`, not `.com`) are pinned there.
+If you're resuming a Claude Code session, check `~/.claude/projects/-Users-neuralseek-lawrence-Desktop-All-NeuralSeek/memory/MEMORY.md` — Lawrence's role, the central-brain project intent, and the canonical NeuralSeek domain are pinned there. The official domain is `neuralseek.com` (confirmed by the brand owner, 2026-12-18); do not switch it to `.ai`.
 
 ### Available MCP servers (when configured)
 
