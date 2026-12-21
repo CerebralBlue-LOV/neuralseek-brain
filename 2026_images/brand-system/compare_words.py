@@ -11,9 +11,12 @@ Rules (Francy, 2026-12-21): a remake may only drop decoration. Any changed, rewr
   - --image-pages: source pages whose text lives inside a screenshot or canvas (words may be missing from the deck; never required).
   - --dropped: one phrase per line of source text allowed to disappear (repeated footers, decoration). List every drop.
   - --allow-added: extra phrases allowed in the deck. Built in: neuralseek.com, page numbers, Problem / Solution / Result labels.
-Exit code 1 if anything fails. Prints the source page, the old words and the new words.
+Two checks (v3): (1) WORD COUNT, the one that fails: every source word must appear in the deck the same number of times (changed, added,
+repeated or dropped words are listed with the source page). pdftotext reads multi-column pages row by row, so (2) ORDER is only a warning
+(--strict-order makes it fail). The page number at the end of each source page is ignored.
+Exit code 1 if the word count check fails. Prints the source page, the old words and the new words.
 """
-import argparse, difflib, pathlib, re, subprocess, sys, unicodedata
+import argparse, collections, difflib, pathlib, re, subprocess, sys, unicodedata
 
 CHROME_ALLOWED = ["neuralseek.com"]
 TOKEN = re.compile(r"[a-z0-9]+(?:['_./@:%+][a-z0-9]+)*")  # hyphens split words: plain-English = plain English
@@ -37,7 +40,10 @@ def source_words(path, image_pages):
         pages = p.read_text().split("\f")
     words = []  # (word, page, optional)
     for n, pg in enumerate(pages, 1):
-        for w in norm(pg):
+        ws = norm(pg)
+        if ws and ws[-1] == str(n):  # footer page number (decoration)
+            ws = ws[:-1]
+        for w in ws:
             words.append((w, n, n in image_pages))
     return words
 
@@ -63,6 +69,18 @@ def phrases_to_words(path):
     return norm(pathlib.Path(path).read_text())
 
 
+def remove_phrases(words, phrases):
+    """Remove each dropped phrase (list of words) wherever it appears as a run in one source page."""
+    out, i = [], 0
+    while i < len(words):
+        hit = next((ph for ph in phrases if ph and [w for w, _, _ in words[i:i + len(ph)]] == ph), None)
+        if hit:
+            i += len(hit)
+        else:
+            out.append(words[i]); i += 1
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", required=True)
@@ -70,44 +88,54 @@ def main():
     ap.add_argument("--image-pages", default="")
     ap.add_argument("--dropped")
     ap.add_argument("--allow-added")
+    ap.add_argument("--strict-order", action="store_true")
     a = ap.parse_args()
     image_pages = {int(x) for x in a.image_pages.split(",") if x.strip()}
     src = source_words(a.source, image_pages)
     deck = deck_words(a.deck)
-    dropped = set(phrases_to_words(a.dropped))
+    phrases = [norm(l) for l in pathlib.Path(a.dropped).read_text().splitlines() if l.strip()] if a.dropped else []
+    src = remove_phrases(src, phrases)
     allowed = set(norm(" ".join(CHROME_ALLOWED + ["Problem", "Solution", "Result"]))) | set(phrases_to_words(a.allow_added))
-    # page numbers 01, 02 ... added by the template
-    page_nums = {f"{i:02d}" for i in range(1, 100)} | {str(i) for i in range(1, 100)}
+    # the template prints "01", "02" ... on each slide: one token per slide is page chrome
+    seen, deck_clean = set(), []
+    for w, n in deck:
+        if w == f"{n:02d}" and n not in seen:
+            seen.add(n); continue
+        deck_clean.append((w, n))
+    deck = deck_clean
 
+    # 1) WORD COUNT (fails): same words, same number of times. Image pages are optional (never required, allowed up to their count).
+    req, opt, got = collections.Counter(), collections.Counter(), collections.Counter(w for w, _ in deck)
+    where_src, where_deck = collections.defaultdict(set), collections.defaultdict(set)
+    for w, pg, o in src:
+        (opt if o else req)[w] += 1
+        if not o: where_src[w].add(pg)
+    for w, sl in deck:
+        where_deck[w].add(sl)
+    problems = []
+    for w in sorted(set(req) | set(got)):
+        missing = max(0, req[w] - got[w])
+        extra = 0 if w in allowed else max(0, got[w] - req[w] - opt[w])  # template chrome words may be added
+        if missing:
+            problems.append(("MISSING", w, missing, f"source page {sorted(where_src[w])}"))
+        if extra:
+            problems.append(("ADDED/REPEATED", w, extra, f"deck slide {sorted(where_deck[w])}"))
     sw = [w for w, _, _ in src]
     dw = [w for w, _ in deck]
-    sm = difflib.SequenceMatcher(None, sw, dw, autojunk=False)
-    problems = []
-    for tag, i1, i2, j1, j2 in sm.get_opcodes():
-        if tag == "equal":
-            continue
-        old = src[i1:i2]
-        new = deck[j1:j2]
-        # missing words: allowed when optional (image pages) or declared as dropped
-        missing = [(w, pg) for w, pg, opt in old if not opt and w not in dropped]
-        # added words: allowed when template chrome or declared
-        added = [(w, sl) for w, sl in new if w not in allowed and not (w in page_nums and w not in set(sw))]
-        if not missing and not added:
-            continue
-        pages = sorted({pg for _, pg in missing}) or ["-"]
-        slides = sorted({sl for _, sl in added}) or ["-"]
-        kind = "CHANGED" if missing and added else ("MISSING" if missing else "ADDED")
-        problems.append((kind, pages, slides, " ".join(w for w, _ in missing), " ".join(w for w, _ in added)))
+    print(f"source words: {len(sw)} · deck words: {len(dw)} · word-count differences: {len(problems)}")
+    for kind, w, k, where in problems:
+        print(f"{kind}: \"{w}\" x{k} ({where})")
 
-    print(f"source words: {len(sw)} · deck words: {len(dw)} · differences: {len(problems)}")
-    for kind, pages, slides, old, new in problems:
-        print(f"{kind}: source page {pages} / deck slide {slides}")
-        if old: print(f"   source: {old[:240]}")
-        if new: print(f"   deck:   {new[:240]}")
-    if problems:
-        print("FAIL: the deck does not keep the source words. Restore the source text, or list real decoration drops in --dropped.")
+    # 2) ORDER (warning): pdftotext reads multi-column pages row by row, so a different order is normal on those pages.
+    req_words = [w for w, _, o in src if not o]
+    order = difflib.SequenceMatcher(None, req_words, [w for w in dw if w in set(req_words)], autojunk=False)
+    ratio = sum(b.size for b in order.get_matching_blocks()) / max(len(req_words), 1)
+    print(f"order: {ratio:.0%} of the words keep the source reading order" + ("" if ratio > .8 else " (WARN: check the slide order against the source pages)"))
+
+    if problems or (a.strict_order and ratio < .8):
+        print("FAIL: the deck does not keep the source words. Restore the source text, or list real decoration drops in --dropped (one phrase per line).")
         sys.exit(1)
-    print("OK: every source word is in the deck, in order, and nothing was added.")
+    print("OK: every source word is in the deck the same number of times, and nothing was added.")
 
 
 if __name__ == "__main__":

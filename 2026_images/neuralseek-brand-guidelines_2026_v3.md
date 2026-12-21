@@ -125,7 +125,7 @@ Rules:
 Co-branding: follow the partner's own rules for its logo. Each brand keeps its own typeface, so IBM Plex never replaces Sora.
 
 ## 6. Visual system for social and decks
-Social posts, decks and partnership pieces share one system: an owned color texture, a hairline grid with + markers, frosted-glass tiles for logos, and real screenshots. The templates in [`brand-system/templates/`](brand-system/START_HERE.md) produce it. Never improvise textures, glows or gradients.
+Social posts, decks and partnership pieces share one system: an owned color texture, a hairline grid with + markers (social only; decks have no grid), frosted-glass tiles for logos, and real screenshots. The templates in [`brand-system/templates/`](brand-system/START_HERE.md) produce it. Never improvise textures, glows or gradients.
 
 **Textures** (generated, never stock). The official files live in [`textures/`](textures/README.md): `social/` (1080×1350), `landscape/` (1200×627), `vertical/` (1080×1920), `video-16x9/` (1920×1080) and `deck/` (1920×1080, Night and Dawn, no grain). Use those files; never generate or improvise a texture.
 
@@ -145,7 +145,7 @@ Social posts, decks and partnership pieces share one system: an owned color text
 | Format | Backgrounds | Palettes | Grain |
 |---|---|---|---|
 | Social | Varied per piece | One per piece, from the 5 | 3–4% film grain |
-| Decks | Max 2 per deck: Night by default (about 70%: cover, sections, data, flows, screenshots, close) and Dawn as the light break (text slides) | Night and Dawn only | None |
+| Decks | Max 2 per deck: Night by default (about 70%: cover, sections, screenshots and canvases, close) and Dawn as the light break (about 30%: text, flows, stats, tables; never on slides with a real UI crop) | Night and Dawn only | None |
 | Partnerships | Night, or split Night/Dawn | Night and Dawn | None in decks and PDFs; grain on posts |
 
 **Layout for social and decks:**
@@ -230,7 +230,7 @@ Asset catalog (logos, workspace nodes, connectors, data sources, screenshots): `
   - More than 2 backgrounds, or more than one palette, in a single deck.
   - Grain in decks.
   - Website point-cloud figures on social or decks.
-- **Glass and the + grid:** allowed only in the social/deck system, never in the website UI.
+- **Glass and the + grid:** glass in the social/deck system; the + grid in social only (decks have none). Never in the website UI.
 - **Effects:**
   - Glows, radial orbs pasted on flat black, colored shadows.
   - Gradient text (except big result numbers, §2).
