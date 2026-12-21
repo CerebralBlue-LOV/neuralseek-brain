@@ -91,7 +91,11 @@ A PDF or PPTX of slides is a **deck**: use `deck.html`, even if the file arrives
 - `close` has no subtitle slot: if the last page has one, use `statement`.
 - A `flow` with a 2-line title and `has-note` puts the steps close under the title. Keep titles to one line when the page has notes.
 - Node crops for `nodes` must be 7.9:1 and use real page pixels; never pad by edge replication (it leaves streaks).
-- PDF viewers blend the semi-transparent scrim differently, so the Night background can look greyer or grainier outside the browser. The files carry no grain. If a viewer shows it, export the slides as PNG (omit the `ns-output` meta) and join them with `img2pdf` into a flat PDF.
+- Decks render **two PDFs**: `deck.pdf` is flat (one image per slide, same color in every viewer: **share this one**) and `deck-text.pdf` keeps selectable text. Viewers blend the semi-transparent scrim differently, so the text PDF can look grey, dull or grainy outside the browser. The flat PDF needs `pip install img2pdf`; without it `render.py` warns and writes only `deck-text.pdf`. Textures carry no grain.
+- Night keeps the brand color: `flow`, `canvas` and `rows` use a light scrim on Night (38, 25 and 28%). Do not darken it; 38% is the lowest flow value that passes the contrast QA.
+- A continuation slide repeats the eyebrow: list it in `--allow-added allow-added.txt` (one phrase per line).
+- Cover without a partner: keep only the NeuralSeek logo lockup (delete `.joiner` and the partner box). Agent or tool chips that only repeat names already in the text are decoration: list them in `dropped.txt`.
+- A page with a table plus a list of steps stays ONE slide: use `rows` with 2 note blocks; never split a page only for its notes.
 
 ## 4. Render and check
 

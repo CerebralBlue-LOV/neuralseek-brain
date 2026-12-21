@@ -15,4 +15,6 @@ python compare_words.py --source <source.pdf> --deck examples-content/turtle-hug
   --allow-added examples-content/turtle-hughes/allow-added.txt
 ```
 
+Output: `deck.pdf` (flat, share this) and `deck-text.pdf` (selectable text).
+
 Result: 24 slides (16 Night, 8 Dawn), 0 QA errors, 0 word differences. Only source page 13 became two slides (a 3-step flow plus an 8-row table). The source PDF is not stored here.

@@ -212,11 +212,28 @@ def main():
         stem = src.stem
         if want_pdf:
             w, h = pg.evaluate("(()=>{const r=document.querySelector('.frame').getBoundingClientRect();return [r.width,r.height]})()")
+            # Decks: also export a flat PDF (one image per slide). PDF viewers blend the semi-transparent
+            # scrim differently (grey, dull or grainy backgrounds); a flat PDF looks the same everywhere.
+            flat_pngs = []
+            if frames and all(f.evaluate("e=>e.classList.contains('fmt-slide')") for f in frames):
+                import tempfile
+                tmp = pathlib.Path(tempfile.mkdtemp())
+                for i, f in enumerate(frames, 1):
+                    fp = tmp / f"s{i:03d}.png"; f.screenshot(path=str(fp)); flat_pngs.append(fp)
             pg.add_style_tag(content=f"@page{{size:{w}px {h}px;margin:0}} html,body{{background:none!important}} body.ns-doc{{display:block;padding:0}} .frame{{page-break-after:always;break-after:page}}")
             pg.emulate_media(media="print")
-            path = out / f"{stem}.pdf"
+            path = out / (f"{stem}-text.pdf" if flat_pngs else f"{stem}.pdf")
             pg.pdf(path=str(path), width=f"{w}px", height=f"{h}px", print_background=True, prefer_css_page_size=True)
             print("PDF:", path)
+            if flat_pngs:
+                try:
+                    import img2pdf
+                    lay = img2pdf.get_layout_fun((img2pdf.px_to_pt(w, 96), img2pdf.px_to_pt(h, 96)))
+                    flat = out / f"{stem}.pdf"
+                    flat.write_bytes(img2pdf.convert([str(x) for x in flat_pngs], layout_fun=lay))
+                    print("PDF (flat, share this one):", flat)
+                except ImportError:
+                    print("WARN: pip install img2pdf to get the flat PDF; share nothing from the -text.pdf if the background looks grey or grainy.")
         else:
             for i, f in enumerate(frames, 1):
                 transparent = f.evaluate("e=>e.classList.contains('transparent')")
