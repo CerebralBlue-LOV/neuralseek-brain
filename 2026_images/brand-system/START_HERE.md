@@ -86,6 +86,13 @@ A PDF or PPTX of slides is a **deck**: use `deck.html`, even if the file arrives
    ```
    `--image-pages`: source pages whose text lives inside a screenshot or canvas. `dropped.txt`: one phrase per line of real decoration you removed (repeated footers; each line is removed wherever it appears in the source, and the page number at the end of each source page is ignored). The check counts words (every source word, the same number of times); the reading order is only a warning, because `pdftotext` reads multi-column pages row by row. A changed word can hide only if the same word also appears on an `--image-pages` page. Do not edit the source words to make it pass: fix the deck.
 
+**Limits found remaking a real deck (Turtle & Hughes, 2026-12-21; example in `examples-content/turtle-hughes/`).**
+- `flow` cannot branch: a routing page becomes `rows`.
+- `close` has no subtitle slot: if the last page has one, use `statement`.
+- A `flow` with a 2-line title and `has-note` puts the steps close under the title. Keep titles to one line when the page has notes.
+- Node crops for `nodes` must be 7.9:1 and use real page pixels; never pad by edge replication (it leaves streaks).
+- PDF viewers blend the semi-transparent scrim differently, so the Night background can look greyer or grainier outside the browser. The files carry no grain. If a viewer shows it, export the slides as PNG (omit the `ns-output` meta) and join them with `img2pdf` into a flat PDF.
+
 ## 4. Render and check
 
 ```bash
