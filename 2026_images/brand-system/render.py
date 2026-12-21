@@ -68,6 +68,45 @@ QA_JS = """
     if (!fr.classList.contains('transparent') && !['flat-dark','flat-light','white'].includes(fr.dataset.palette) && (!st || st === 'none'))
       issues.push(`${n}: no texture for palette="${fr.dataset.palette}" texture="${fr.dataset.texture}" in this format (check allowed palettes).`);
   });
+
+  // Extra checks for every visible text, not only data-slot (added 2026-12-21)
+  frames.forEach((fr, i) => {
+    const n = 'frame ' + (i + 1);
+    const R = fr.getBoundingClientRect();
+    const logo = fr.querySelector('.logo:not(.glass .logo)');
+    const L = logo ? logo.getBoundingClientRect() : null;
+    fr.querySelectorAll('*').forEach(e => {
+      if (e.closest('.window,.logo,.foot,.eyebrow,small,.grid,.bound-label,.k')) return;
+      const own = [...e.childNodes].filter(c => c.nodeType === 3 && c.textContent.trim()).map(c => c.textContent).join('');
+      if (!own.trim()) return;
+      const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), r = e.getBoundingClientRect();
+      if (fs < 24) issues.push(`${n}: text "${own.trim().slice(0, 30)}" is ${fs}px (min 24px).`);
+      if (r.right > R.right - 40 || r.bottom > R.bottom - 40) issues.push(`${n}: text "${own.trim().slice(0, 30)}" goes outside the safe margin.`);
+      if (L && r.left < L.right && r.right > L.left && r.top < L.bottom && r.bottom > L.top) issues.push(`${n}: text "${own.trim().slice(0, 30)}" overlaps the logo.`);
+    });
+    fr.querySelectorAll('ul.body').forEach(u => { if (u.children.length > 4) issues.push(`${n}: ${u.children.length} bullets (max 4).`); });
+  });
+    if (document.querySelector('meta[name=ns-template][content=deck]')) frames.forEach((f, i) => { if (f.dataset.texture === 'streak') issues.push(`frame ${i + 1}: texture "streak" is not allowed in decks (use silk or ribbon).`); });
+  // Canvas and image legibility (added 2026-12-21)
+  frames.forEach((fr, i) => {
+    const n = 'frame ' + (i + 1);
+    fr.querySelectorAll('.window img').forEach(im => {
+      if (!im.naturalWidth) { issues.push(`${n}: image did not load (${im.getAttribute('src')}).`); return; }
+      const r = im.getBoundingClientRect(), sc = r.width / im.naturalWidth;
+      if (sc > 1.05) issues.push(`${n}: image is upscaled ${sc.toFixed(2)}x (blurry). Use the original capture or a crop at 2x or more.`);
+      if (fr.classList.contains('s-canvas') && (r.width < 1100 || r.height < 330)) issues.push(`${n}: canvas shown at ${Math.round(r.width)}x${Math.round(r.height)} px (min 1100x330). Use a wider capture or split it into a left and a right half.`);
+      if (fr.dataset.palette === 'dawn' && /canvas|shot|nodes/.test(fr.className)) issues.push(`${n}: canvas, screenshots and node crops go on Night, not Dawn.`);
+    });
+  });
+  // Deck rhythm: Night default, Dawn only as a break (added 2026-12-21)
+  if (document.querySelector('meta[name=ns-template][content=deck]')) {
+    const pal = frames.map(f => f.dataset.palette);
+    pal.forEach((p, i) => { if (!['night', 'dawn'].includes(p)) issues.push(`frame ${i + 1}: palette "${p}" not allowed in decks (night or dawn).`); });
+    if (pal.length > 1 && (pal[0] !== 'night' || pal[pal.length - 1] !== 'night')) issues.push('deck: first and last slide must be Night.');
+    for (let i = 2; i < pal.length; i++) if (pal[i] === 'dawn' && pal[i - 1] === 'dawn' && pal[i - 2] === 'dawn') issues.push(`deck: 3 Dawn slides in a row at frame ${i + 1} (max 2).`);
+    const dawn = pal.filter(p => p === 'dawn').length;
+    if (pal.length >= 6 && dawn / pal.length > 0.4) issues.push(`deck: ${Math.round(100 * dawn / pal.length)}% Dawn slides (max 40%, target about 30%).`);
+  }
   return issues;
 }
 """

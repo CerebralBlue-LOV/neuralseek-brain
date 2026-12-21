@@ -174,7 +174,7 @@ copy, anything that sounds like a generic AI startup.
 | Newsletter | Light | 600 px wide |
 
 ### PowerPoint (`.pptx`) and slides
-- Max 2 backgrounds per deck: Night (cover, sections, data, close) and Dawn (product, cases). No grain.
+- Max 2 backgrounds per deck: Night by default (about 70%: cover, sections, data, flows, screenshots, close) and Dawn only as the light break (text slides). First and last slide Night. No grain.
 - Titles Sora 600 (fallback Arial), body Albert Sans (fallback Calibri), identifiers JetBrains Mono.
 - Key phrase in solid `brand` violet. Real product screenshots, straight, 8 px radius, 1 px border.
 - Logo variant per background (RULE 2).

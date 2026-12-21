@@ -13,6 +13,8 @@
 .fmt-slide .body{font-size:30px}
 .fmt-slide .body li{list-style:none;padding-left:34px;position:relative;margin-top:18px}
 .fmt-slide .body li::before{content:'';position:absolute;left:0;top:.62em;width:14px;height:2px;background:var(--kp)}
+/* deck grid: none. No hairlines and no + markers in decks (Francy, 2026-12-21) */
+.fmt-slide .grid{display:none}
 /* cover */
 .s-cover{--scrim:linear-gradient(90deg,rgba(var(--s),var(--sa)) 0%,rgba(var(--s),calc(var(--sa)*.7)) 55%,rgba(var(--s),0) 85%)}
 .s-cover .copy{position:absolute;left:120px;top:300px;width:1180px}
@@ -36,6 +38,68 @@
 .s-statement{--scrim:linear-gradient(rgba(var(--s),.45),rgba(var(--s),.45))}
 .s-statement .headline{position:absolute;left:120px;top:300px;width:1500px;font-size:96px}
 .s-statement .sub{position:absolute;left:120px;top:690px;width:1200px;font-size:30px}
+/* text: explanation without diagram or screenshot (Dawn = the light "break" slide) */
+.s-text{--scrim:linear-gradient(90deg,rgba(var(--s),.88) 0%,rgba(var(--s),.7) 45%,rgba(var(--s),.12) 85%)}
+.s-text .title{position:absolute;left:120px;top:170px;width:1500px;font-size:72px}
+.s-text .body{position:absolute;left:120px;top:440px;width:1380px}
+/* flow: 3 to 5 steps left to right, glass node + caption under each. Nodes are boxes with a mono label, one .hl max */
+.s-flow{--scrim:linear-gradient(90deg,rgba(var(--s),.6) 0%,rgba(var(--s),.3) 60%,rgba(var(--s),.1) 100%);--dash:color-mix(in srgb,var(--fg) 40%,transparent);--wire:color-mix(in srgb,var(--fg) 55%,transparent)}
+.s-flow .title{position:absolute;left:120px;top:170px;width:1500px;font-size:72px}
+.s-flow .bound{position:absolute;left:96px;right:96px;top:380px;padding:72px 24px 40px;border:2px dashed var(--dash);border-radius:16px}
+.s-flow .bound-label{position:absolute;left:28px;top:22px;font:500 20px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--kp)}
+.s-flow .bound .steps{position:static;display:flex;gap:56px;list-style:none}
+.s-flow .steps{position:absolute;left:120px;right:120px;top:430px;list-style:none;display:flex;gap:56px}
+.s-flow .step{flex:1;min-width:0}
+.s-flow .node{position:relative;height:150px;padding:0 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:12px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  font:500 32px/1.2 var(--font-body);color:var(--fg)}
+.s-flow .node small{display:block;margin-top:8px;font:500 18px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.s-flow .step:not(:last-child) .node::after{content:'';position:absolute;left:100%;top:50%;width:56px;height:2px;background:var(--wire)}
+.s-flow .node.hl{background:var(--btn-bg);border-color:transparent;color:var(--btn-fg)}
+.s-flow .node.hl small{color:inherit;opacity:.75}
+.s-flow .cap{margin-top:28px;font-size:26px;line-height:1.35;color:var(--fg2)}
+/* bignum: one or two giant lines over the texture (like 3 weeks to 13 min) */
+.s-bignum{--scrim:linear-gradient(90deg,rgba(var(--s),var(--sa)) 0%,rgba(var(--s),calc(var(--sa)*.6)) 55%,rgba(var(--s),0) 85%)}
+.s-bignum .big{position:absolute;left:120px;top:280px;width:1500px;font-family:var(--font-display);font-weight:600;letter-spacing:-.04em;line-height:1;font-size:220px;color:var(--fg)}
+.s-bignum .sub{position:absolute;left:120px;top:800px;width:1100px;font-size:32px;color:var(--fg2)}
+/* split: customer story. Night panel left (name), Dawn right (problem, solution, result) */
+.s-split .l{position:absolute;left:0;top:0;bottom:0;width:760px;background:#131316;color:#F8FAFC}
+.s-split .l .eyebrow{color:rgba(248,250,252,.78)}
+.s-split .who{position:absolute;left:120px;bottom:200px;width:560px;font-family:var(--font-display);font-weight:600;font-size:64px;line-height:1.1;letter-spacing:-.02em}
+.s-split .who small{display:block;margin-top:24px;font:400 26px/1.35 var(--font-body);letter-spacing:0;color:rgba(248,250,252,.72)}
+.s-split .cards{position:absolute;left:860px;right:120px;top:180px;list-style:none;display:flex;flex-direction:column;gap:28px}
+.s-split .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:32px 40px}
+.s-split .card .k{font:500 20px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--eyebrow)}
+.s-split .card .v{margin-top:14px;font-size:30px;line-height:1.35;color:var(--fg)}
+.s-split .url,.s-split .pg{z-index:2}
+.s-split .url{color:rgba(248,250,252,.78)}
+/* stats: 2 to 4 big numbers in columns separated by hairlines. Never boxes or card grids */
+.s-stats{--scrim:linear-gradient(rgba(var(--s),.2) 0%,rgba(var(--s),.78) 38%,rgba(var(--s),.78) 78%,rgba(var(--s),.25) 100%)}
+.s-stats .title{position:absolute;left:120px;top:170px;width:1500px;font-size:72px}
+.s-stats .stats{position:absolute;left:120px;right:120px;top:440px;list-style:none;display:flex;gap:64px}
+.s-stats .stat{flex:1;min-width:0;border-top:2px solid var(--line);padding-top:36px}
+.s-stats .val{font-family:var(--font-display);font-weight:600;font-size:168px;line-height:1;color:var(--kp)}
+.s-stats .lbl{margin-top:28px;font-size:30px;line-height:1.35;color:var(--fg2)}
+.s-stats .note{position:absolute;left:120px;top:800px;width:1500px;font-size:30px;color:var(--fg2)}
+/* shot: real screenshot or canvas crop, text left, picture right (bleeds off the edge). Night by default */
+.s-shot{--scrim:linear-gradient(90deg,rgba(var(--s),.9) 0%,rgba(var(--s),.75) 42%,rgba(var(--s),0) 70%)}
+.s-shot .title{position:absolute;left:120px;top:170px;width:780px;font-size:72px}
+.s-shot .body{position:absolute;left:120px;top:470px;width:740px}
+.s-shot .window{position:absolute;left:1000px;top:170px;width:1040px;height:760px}
+/* nodes: one row per real node crop (left) with its explanation (right). Max 5 rows */
+.s-nodes{--scrim:linear-gradient(90deg,rgba(var(--s),.7) 0%,rgba(var(--s),.45) 60%,rgba(var(--s),.2) 100%)}
+.s-nodes .title{position:absolute;left:120px;top:150px;width:1500px;font-size:64px}
+.s-nodes .rows{position:absolute;left:120px;right:120px;top:300px;list-style:none}
+.s-nodes .row{display:grid;grid-template-columns:600px 1fr;gap:56px;align-items:center;border-top:1px solid var(--line);padding:14px 0}
+.s-nodes .row .window{height:76px}
+.s-nodes .row .txt{font-size:28px;line-height:1.3;color:var(--fg2)}
+/* canvas: ONE wide real capture (mAIstro canvas, flow, long diagram) across the full width, never cropped, never stretched.
+   Night only. Title 1 line + optional 1 line caption. If the capture is too tall for this band, use 2 canvas slides (left half / right half of the SAME capture). */
+.s-canvas{--scrim:linear-gradient(rgba(var(--s),.55),rgba(var(--s),.55))}
+.s-canvas .title{position:absolute;left:120px;top:150px;width:1680px;font-size:64px}
+.s-canvas .cap{position:absolute;left:120px;top:250px;width:1680px;font-size:30px;line-height:1.3;color:var(--fg2)}
+.s-canvas .window{position:absolute;left:96px;right:96px;top:330px;height:600px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:0;overflow:visible}
+.s-canvas .window img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border:1px solid var(--win-bd);border-radius:8px;background:#fff}
 /* close */
 .s-close{--scrim:linear-gradient(90deg,rgba(var(--s),var(--sa)) 0%,rgba(var(--s),0) 80%)}
 .s-close .copy{position:absolute;left:120px;top:340px;width:1300px}
@@ -45,28 +109,29 @@
 <body class="ns-doc">
 <!--
   RULES: palettes Night and Dawn only, max 2 backgrounds per deck, no grain (deck textures have none).
-  Night: cover, section, statement, close. Dawn: product/content slides.
-  One idea per slide. Title max 2 lines. Body max 4 bullets of one line each. One CTA, on the close slide.
+  COLOR RHYTHM (Francy, 2026-12-21): Night by default, about 70% of slides. Night = cover, section, statement, stats, flow,
+  shot (screenshots, canvases), close. Dawn = the light "break": s-text slides (explanation, no diagram or screenshot).
+  First and last slide Night. Never more than 2 Dawn slides in a row.
+  SLIDE TYPES: cover, section, content (Dawn, text + screenshot), text, flow, stats, shot, canvas (wide capture), nodes, statement, close. Nothing else.
+  A source deck that does not fit these types: ask the brand owner; never invent a layout.
+  One idea per slide. Title max 2 lines. Body max 4 bullets of one line each. Body text 26 px minimum. One CTA, on the close slide.
   Cover with a partner: keep .lockup and set the partner name or <img>. Without partner: delete the .lockup div.
   Page numbers: update data-slot="pg" by hand (01, 02 ...).
 -->
 
 <section class="frame fmt-slide s-cover" data-palette="night" data-texture="silk">
-  <div class="grid"><i></i><i></i><i></i><i></i></div>
   <div class="eyebrow" data-slot="eyebrow">Partner brief · 2026</div>
   <div class="copy">
     <h1 class="headline" data-slot="headline" data-max-lines="2">NeuralSeek <span class="kp">on IBM Fusion</span></h1>
     <p class="sub" data-slot="sub" data-max-lines="2">Governed AI agents that run on the Fusion appliance, next to the data they answer from.</p>
   </div>
   <div class="lockup"><div class="glass"><div class="logo"></div></div><div class="joiner"></div><div class="glass"><span class="partner-name" data-slot="partner">IBM Fusion</span></div></div>
-  <div class="url foot">neuralseek.com</div>
   <div class="pg foot" data-slot="pg">01</div>
 </section>
 
-<section class="frame fmt-slide s-section" data-palette="night" data-texture="streak">
+<section class="frame fmt-slide s-section" data-palette="night" data-texture="silk">
   <div class="num" data-slot="num">01</div>
   <h2 class="headline" data-slot="headline" data-max-lines="2">Why governance <span class="kp">comes first</span></h2>
-  <div class="logo"></div>
   <div class="pg foot" data-slot="pg">02</div>
 </section>
 
@@ -79,26 +144,105 @@
     <li>Exportable to the collector you already run</li>
   </ul>
   <div class="window" data-slot="screenshot"><img src="../../Product%20Screenshots/maistro-editor/flow_seek.png" alt=""></div>
-  <div class="logo"></div>
   <div class="pg foot" data-slot="pg">03</div>
+</section>
+
+<section class="frame fmt-slide s-text" data-palette="dawn" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Safeguards</div>
+  <h2 class="title" data-slot="title" data-max-lines="2">Six layers keep <span class="kp">answers honest</span></h2>
+  <ul class="body" data-slot="body">
+    <li>Scoped data: queries filter by the owning user</li>
+    <li>Checked columns: SQL uses only dictionary columns</li>
+    <li>Validated charts: a spec that breaks a rule is dropped</li>
+  </ul>
+  <div class="pg foot" data-slot="pg">04</div>
+</section>
+
+<section class="frame fmt-slide s-flow" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">The big picture</div>
+  <h2 class="title" data-slot="title" data-max-lines="2">One question, <span class="kp">five agents</span></h2>
+  <div class="bound"><div class="bound-label" data-slot="bound">Inside your perimeter</div><ul class="steps">
+    <li class="step"><div class="node">Chat UI<small>1</small></div><p class="cap" data-slot="cap">React app sends the question</p></li>
+    <li class="step"><div class="node">Flask API<small>2</small></div><p class="cap" data-slot="cap">Saves, streams, scopes to user</p></li>
+    <li class="step"><div class="node hl">orchestrator<small>3</small></div><p class="cap" data-slot="cap">Coordinates the other agents</p></li>
+    <li class="step"><div class="node">SQL_generator<small>4</small></div><p class="cap" data-slot="cap">Writes 3 PostgreSQL statements</p></li>
+  </ul></div>
+  <div class="pg foot" data-slot="pg">05</div>
+</section>
+
+<section class="frame fmt-slide s-stats" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">The system at a glance</div>
+  <h2 class="title" data-slot="title" data-max-lines="2">Ask in plain English. <span class="kp">Get an answer</span></h2>
+  <ul class="stats">
+    <li class="stat"><div class="val" data-slot="val">5</div><div class="lbl" data-slot="lbl">agents work together on every question</div></li>
+    <li class="stat"><div class="val" data-slot="val">3</div><div class="lbl" data-slot="lbl">SQL statements per data question</div></li>
+    <li class="stat"><div class="val" data-slot="val">46</div><div class="lbl" data-slot="lbl">chart types the browser can draw</div></li>
+  </ul>
+  <div class="note" data-slot="note">Every answer is built from the rows a live query returned.</div>
+  <div class="pg foot" data-slot="pg">06</div>
+</section>
+
+<section class="frame fmt-slide s-shot" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Orchestrator · the canvas</div>
+  <h2 class="title" data-slot="title" data-max-lines="2">Sixteen nodes, <span class="kp">two paths</span></h2>
+  <ul class="body" data-slot="body">
+    <li>YES: the SQL contains SELECT</li>
+    <li>NO: plain-text reply</li>
+  </ul>
+  <div class="window" data-slot="screenshot"><img src="../../Product%20Screenshots/maistro-editor/flow_seek.png" alt=""></div>
+  <div class="pg foot" data-slot="pg">07</div>
+</section>
+
+<section class="frame fmt-slide s-canvas" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Governance · logs</div>
+  <h2 class="title" data-slot="title" data-max-lines="1">Every run, <span class="kp">on the record</span></h2>
+  <p class="cap" data-slot="cap" data-max-lines="1">A log of what was asked, retrieved and answered.</p>
+  <div class="window" data-slot="screenshot"><img src="../../Product%20Screenshots/maistro-governance/maistro-logs.png" alt=""></div>
+  <div class="pg foot" data-slot="pg">08</div>
+</section>
+
+<section class="frame fmt-slide s-nodes" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Orchestrator · nodes 1 to 5</div>
+  <h2 class="title" data-slot="title" data-max-lines="1">Setup: inputs, date and <span class="kp">data dictionary</span></h2>
+  <ul class="rows">
+    <li class="row"><div class="window"><img src="../../Product%20Screenshots/maistro-editor/flow_seek.png" alt=""></div><div class="txt" data-slot="txt">Gathers the six inputs into one block.</div></li>
+    <li class="row"><div class="window"><img src="../../Product%20Screenshots/maistro-editor/flow_seek.png" alt=""></div><div class="txt" data-slot="txt">Adds today's date, so "last month" has a meaning.</div></li>
+  </ul>
+  <div class="pg foot" data-slot="pg">08</div>
+</section>
+
+<section class="frame fmt-slide s-bignum" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">The system at a glance</div>
+  <div class="big" data-slot="big">5 agents,<br><span class="kp">one question</span></div>
+  <p class="sub" data-slot="sub" data-max-lines="2">Every answer is built from the rows a live query returned.</p>
+  <div class="pg foot" data-slot="pg">09</div>
+</section>
+
+<section class="frame fmt-slide s-split" data-palette="dawn" data-texture="silk">
+  <div class="l"><div class="eyebrow" data-slot="eyebrow" style="position:absolute;left:120px;top:100px">Customer story</div>
+    <div class="who" data-slot="who">Fredericks Michael &amp; Co.<small>M&amp;A advisory · London, New York</small></div></div>
+  <ul class="cards">
+    <li class="card"><div class="k">Problem</div><div class="v" data-slot="v">Answers buried across a million emails.</div></li>
+    <li class="card"><div class="k">Solution</div><div class="v" data-slot="v">A permission-aware knowledge assistant.</div></li>
+    <li class="card"><div class="k">Result</div><div class="v" data-slot="v">A two-week head-to-head test, won.</div></li>
+  </ul>
+  <div class="pg foot" data-slot="pg">10</div>
 </section>
 
 <section class="frame fmt-slide s-statement" data-palette="night" data-texture="ribbon">
   <div class="eyebrow" data-slot="eyebrow">Customer result</div>
   <h2 class="headline" data-slot="headline" data-max-lines="3">Policy checks on <span class="kp">every agent run</span>, before anything reaches a customer</h2>
   <p class="sub" data-slot="sub" data-max-lines="2">Use only approved customer figures and quotes, with source.</p>
-  <div class="logo"></div>
-  <div class="pg foot" data-slot="pg">04</div>
+  <div class="pg foot" data-slot="pg">11</div>
 </section>
 
 <section class="frame fmt-slide s-close" data-palette="night" data-texture="silk">
-  <div class="grid"><i></i><i></i><i></i><i></i></div>
   <div class="copy">
     <h2 class="headline" data-slot="headline" data-max-lines="2">Governed AI, <span class="kp">in production</span></h2>
     <div class="cta" data-slot="cta">Book a working session</div>
   </div>
   <div class="logo"></div>
-  <div class="pg foot" data-slot="pg">05</div>
+  <div class="pg foot" data-slot="pg">12</div>
 </section>
 
 </body></html>

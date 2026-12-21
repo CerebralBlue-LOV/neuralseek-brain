@@ -145,7 +145,7 @@ Social posts, decks and partnership pieces share one system: an owned color text
 | Format | Backgrounds | Palettes | Grain |
 |---|---|---|---|
 | Social | Varied per piece | One per piece, from the 5 | 3–4% film grain |
-| Decks | Max 2 per deck: Night (cover, sections, data, close) and Dawn (product, cases) | Night and Dawn only | None |
+| Decks | Max 2 per deck: Night by default (about 70%: cover, sections, data, flows, screenshots, close) and Dawn as the light break (text slides) | Night and Dawn only | None |
 | Partnerships | Night, or split Night/Dawn | Night and Dawn | None in decks and PDFs; grain on posts |
 
 **Layout for social and decks:**
