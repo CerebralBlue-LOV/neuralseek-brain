@@ -159,10 +159,10 @@
 .s-close .copy{position:absolute;left:120px;top:340px;width:1300px}
 .s-close .headline{font-size:104px}
 .s-close .cta{font-size:32px;padding:26px 46px;margin-top:60px}
-/* Night: lighter scrim on flow, canvas and rows so the texture keeps its brand color (Francy, 2026-12-21). Dawn unchanged. 0.38 is the lowest flow value that passes the 4.5:1 contrast QA. */
-.frame[data-palette=night].s-flow{--scrim:linear-gradient(rgba(var(--s),.38),rgba(var(--s),.38))}
-.frame[data-palette=night].s-canvas{--scrim:linear-gradient(rgba(var(--s),.25),rgba(var(--s),.25))}
-.frame[data-palette=night].s-rows{--scrim:linear-gradient(rgba(var(--s),.28),rgba(var(--s),.28))}
+/* Night and Dawn: lighter scrim on flow, canvas and rows so the texture keeps its brand color (Francy, 2026-12-21). 0.38 is the lowest flow value that passes the 4.5:1 contrast QA. */
+.frame.s-flow{--scrim:linear-gradient(rgba(var(--s),.38),rgba(var(--s),.38))}
+.frame.s-canvas{--scrim:linear-gradient(rgba(var(--s),.25),rgba(var(--s),.25))}
+.frame.s-rows{--scrim:linear-gradient(rgba(var(--s),.28),rgba(var(--s),.28))}
 </style></head>
 <body class="ns-doc">
 <!--
