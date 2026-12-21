@@ -68,9 +68,122 @@ QA_JS = """
     if (!fr.classList.contains('transparent') && !['flat-dark','flat-light','white'].includes(fr.dataset.palette) && (!st || st === 'none'))
       issues.push(`${n}: no texture for palette="${fr.dataset.palette}" texture="${fr.dataset.texture}" in this format (check allowed palettes).`);
   });
+
+  // Extra checks for every visible text, not only data-slot (added 2026-12-21)
+  frames.forEach((fr, i) => {
+    const n = 'frame ' + (i + 1);
+    const R = fr.getBoundingClientRect();
+    const logo = fr.querySelector('.logo:not(.glass .logo)');
+    const L = logo ? logo.getBoundingClientRect() : null;
+    fr.querySelectorAll('*').forEach(e => {
+      if (e.closest('.window,.logo,.foot,.eyebrow,small,.grid,.bound-label,.k')) return;
+      const own = [...e.childNodes].filter(c => c.nodeType === 3 && c.textContent.trim()).map(c => c.textContent).join('');
+      if (!own.trim()) return;
+      const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), r = e.getBoundingClientRect();
+      if (fs < 24) issues.push(`${n}: text "${own.trim().slice(0, 30)}" is ${fs}px (min 24px).`);
+      if (r.right > R.right - 40 || r.bottom > R.bottom - 40) issues.push(`${n}: text "${own.trim().slice(0, 30)}" goes outside the safe margin.`);
+      if (L && r.left < L.right && r.right > L.left && r.top < L.bottom && r.bottom > L.top) issues.push(`${n}: text "${own.trim().slice(0, 30)}" overlaps the logo.`);
+    });
+    fr.querySelectorAll('ul.body').forEach(u => { if (u.children.length > 4) issues.push(`${n}: ${u.children.length} bullets (max 4).`); });
+  });
+    if (document.querySelector('meta[name=ns-template][content=deck]')) frames.forEach((f, i) => { if (f.dataset.texture === 'streak') issues.push(`frame ${i + 1}: texture "streak" is not allowed in decks (use silk or ribbon).`); });
+  // Canvas and image legibility (added 2026-12-21)
+  frames.forEach((fr, i) => {
+    const n = 'frame ' + (i + 1);
+    fr.querySelectorAll('.window img').forEach(im => {
+      if (!im.naturalWidth) { issues.push(`${n}: image did not load (${im.getAttribute('src')}).`); return; }
+      const r = im.getBoundingClientRect(), sc = r.width / im.naturalWidth;
+      if (sc > 1.05) issues.push(`${n}: image is upscaled ${sc.toFixed(2)}x (blurry). Use the original capture or a crop at 2x or more.`);
+      if (fr.classList.contains('s-canvas') && (r.width < 1100 || r.height < 330)) issues.push(`${n}: canvas shown at ${Math.round(r.width)}x${Math.round(r.height)} px (min 1100x330). Use a wider capture or split it into a left and a right half.`);
+      if (fr.dataset.palette === 'dawn' && /canvas|shot|nodes|tall/.test(fr.className)) issues.push(`${n}: canvas, tall, screenshots and node crops go on Night, not Dawn.`);
+    });
+  });
+  // Deck rhythm: Night default, Dawn only as a break (added 2026-12-21)
+  if (document.querySelector('meta[name=ns-template][content=deck]')) {
+    const pal = frames.map(f => f.dataset.palette);
+    pal.forEach((p, i) => { if (!['night', 'dawn'].includes(p)) issues.push(`frame ${i + 1}: palette "${p}" not allowed in decks (night or dawn).`); });
+    if (pal.length > 1 && (pal[0] !== 'night' || pal[pal.length - 1] !== 'night')) issues.push('deck: first and last slide must be Night.');
+    for (let i = 2; i < pal.length; i++) if (pal[i] === 'dawn' && pal[i - 1] === 'dawn' && pal[i - 2] === 'dawn') issues.push(`deck: 3 Dawn slides in a row at frame ${i + 1} (max 2).`);
+    const dawn = pal.filter(p => p === 'dawn').length;
+    if (pal.length >= 6 && dawn / pal.length > 0.4) issues.push(`deck: ${Math.round(100 * dawn / pal.length)}% Dawn slides (max 40%, target about 30%).`);
+  }
+  // Structure limits per layout (added 2026-12-21, v3)
+  frames.forEach((fr, i) => {
+    const n = 'frame ' + (i + 1);
+    if (fr.classList.contains('s-flow')) {
+      const tiers = fr.querySelectorAll('.tiers > .steps');
+      const row = fr.querySelectorAll('.steps > .step, .steps > .grp > .step');
+      if (!tiers.length && row.length > 5) issues.push(`${n}: flow has ${row.length} steps in one row (max 5). Use two tiers (.tiers, up to 8 steps).`);
+      if (tiers.length > 2) issues.push(`${n}: flow has ${tiers.length} tiers (max 2).`);
+      if (tiers.length) {
+        if (fr.querySelectorAll('.tiers .step').length > 8) issues.push(`${n}: flow has more than 8 steps. Ask the brand owner.`);
+        tiers.forEach(u => { const cols = [...u.children].reduce((a, c) => a + (c.classList.contains('grp') ? 2 : 1), 0); if (cols > 4) issues.push(`${n}: a flow tier has ${cols} columns (max 4).`); });
+      }
+    }
+    if (fr.classList.contains('s-nodes') && fr.querySelectorAll('.rows > .row').length > 6) issues.push(`${n}: nodes has more than 6 rows. Split by node group only if the source page does.`);
+    if (fr.classList.contains('s-rows') && fr.querySelectorAll('.table > .tr').length > (fr.querySelector('.ask') ? 6 : 8)) issues.push(`${n}: rows has too many rows (max 8, or 6 with an .ask line).`);
+    if (fr.querySelectorAll('.notes > .nb').length > 3) issues.push(`${n}: notes has more than 3 blocks.`);
+    if (fr.querySelector('.notes') && !fr.classList.contains('has-note')) issues.push(`${n}: slide has .notes but not the has-note class.`);
+    if (fr.querySelector('.notes') && !/s-(flow|nodes|canvas|rows)/.test(fr.className)) issues.push(`${n}: notes only go on flow, nodes, canvas or rows slides.`);
+    if (fr.classList.contains('s-tall') && fr.querySelectorAll('.groups > .g').length > 5) issues.push(`${n}: tall has more than 5 text groups (max 5). See START_HERE 3b for the two-slide rule.`);
+    fr.querySelectorAll('.s-canvas .window img, .s-tall .window img').forEach(im => {
+      if (!im.naturalWidth) return;
+      const a = im.naturalWidth / im.naturalHeight;
+      if (fr.classList.contains('s-canvas') && a < 2.2) issues.push(`${n}: capture is ${a.toFixed(2)}:1; a canvas slide needs 2.2:1 or wider. Use a tall slide.`);
+      if (fr.classList.contains('s-tall') && a >= 2.2) issues.push(`${n}: capture is ${a.toFixed(2)}:1 (wide). Use a canvas slide, it fills the full width.`);
+    });
+    const win = fr.querySelector('.s-tall .window img'); // tall images must not be upscaled either (checked above) 
+  });
   return issues;
 }
 """
+
+CONTRAST_JS = """
+() => [...document.querySelectorAll('.frame')].map((fr, i) => {
+  const R = fr.getBoundingClientRect();
+  const items = [...fr.querySelectorAll('small, .s-flow .cap, .s-flow .bound-label')].filter(e => e.offsetParent !== null && e.textContent.trim()).map(e => {
+    const r = e.getBoundingClientRect(), c = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number);
+    return { text: e.textContent.trim().slice(0, 24), x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height, rgb: c.slice(0, 3), a: c.length > 3 ? c[3] : 1 };
+  });
+  return { i, items };
+}).filter(f => f.items.length)
+"""
+
+
+def contrast_issues(pg, min_ratio=4.5):
+    """Small texts (step numbers, edge labels, captions) must keep 4.5:1 over the real pixels behind them, texture included."""
+    try:
+        import io
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        print("QA: contrast check skipped (pip install pillow numpy)")
+        return []
+    out = []
+    data = pg.evaluate(CONTRAST_JS)
+    if not data:
+        return out
+    frames = pg.query_selector_all(".frame")
+    pg.add_style_tag(content=".frame *{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}")
+    pg.wait_for_timeout(100)
+    lum = lambda a: (lambda c: 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2])(np.where(a <= 0.03928, a / 12.92, ((a + 0.055) / 1.055) ** 2.4))
+    for fdata in data:
+        img = np.asarray(Image.open(io.BytesIO(frames[fdata["i"]].screenshot())).convert("RGB")).astype(float) / 255
+        for it in fdata["items"]:
+            x0, y0 = max(int(it["x"]), 0), max(int(it["y"]), 0)
+            reg = img[y0:int(it["y"] + it["h"]) + 1, x0:int(it["x"] + it["w"]) + 1]
+            if reg.size == 0:
+                continue
+            fg = np.array(it["rgb"]) / 255
+            eff = it["a"] * fg + (1 - it["a"]) * reg  # text color blended over each background pixel
+            l1, l2 = lum(eff), lum(reg)
+            ratio = (np.maximum(l1, l2) + .05) / (np.minimum(l1, l2) + .05)
+            worst = float(np.percentile(ratio, 2))
+            if worst < min_ratio:
+                out.append(f"frame {fdata['i'] + 1}: \"{it['text']}\" has contrast {worst:.1f}:1 over the texture (min {min_ratio}:1). Use a stronger scrim/backing; do not change the copy.")
+    pg.evaluate("document.querySelectorAll('style').forEach(s => { if (s.textContent.includes('color:transparent!important')) s.remove(); })")
+    return out
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -92,6 +205,7 @@ def main():
         pg.evaluate("document.fonts.ready")
         pg.wait_for_timeout(300)
         issues = [] if a.no_qa else pg.evaluate(QA_JS)
+        if not a.no_qa: issues += contrast_issues(pg)
         for s in issues: print("QA:", s)
         want_pdf = a.pdf or pg.evaluate("!!document.querySelector('meta[name=ns-output][content=pdf]')")
         frames = pg.query_selector_all(".frame")

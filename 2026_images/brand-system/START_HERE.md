@@ -24,7 +24,7 @@ summary: >-
 | Partner lockup 16:9 (logo × logo, centered) | `social-partner-16x9.html` | 1920×1080 | PNG |
 | Builder / customer spotlight (quote + real mAIstro nodes) | `social-spotlight.html` | 1080×1350 | PNG |
 | Link post, blog share, text-heavy post | `social-landscape.html` | 1200×627 | PNG |
-| Deck (cover, section, content, statement, close) | `deck.html` | 1920×1080 | PDF (one page per slide) |
+| Deck (cover, section, statement, close, text, content, flow, stats, rows, shot, canvas, tall, nodes) | `deck.html` | 1920×1080 | PDF (one page per slide) |
 | Solution brief, one-pager, partner brief | `one-pager.html` | Letter, 2 pages | PDF |
 | Reels, Shorts, Stories, vertical video cards | `video-9x16.html` (title, caption, end) | 1080×1920 | PNG per frame |
 | YouTube / landscape video cards, lower third | `video-16x9.html` (title, end, lower third) | 1920×1080 | PNG per frame (lower third transparent) |
@@ -38,7 +38,7 @@ Change only:
 - **Text inside `[data-slot]`.** Wrap exactly ONE key phrase per headline in `<span class="kp">…</span>`.
 - **Frame attributes:**
   - `data-palette`: `night` | `dawn` | `aurora` | `bloom` | `ice`.
-  - `data-texture`: `silk` | `streak` | `ribbon`.
+  - `data-texture`: `silk` | `ribbon`. **`streak` (motion lines) is not allowed in decks** (Francy, 2026-12-21): it fights with text, numbers and screenshots. Social and video: see the texture README.
   - `data-layout`: social post only.
 - **Screenshot `src`:** a real file from `2026_images/Product Screenshots/`.
 - **Delete** an element you don't need. Never leave it empty.
@@ -58,10 +58,33 @@ Never change: the `<style>` block, `tokens/brand.css`, sizes, positions, fonts, 
 | `ice` | light | Partners and governance on light (social and video only) |
 
 - One palette per campaign.
-- Decks: `night` + `dawn` only, max 2 backgrounds.
+- Decks: `night` + `dawn` only, max 2 backgrounds. **Night by default (about 70%).** Dawn is the light break, about 30% (Francy, 2026-12-21). **Dawn allowed:** `text`, `content`, `split`, and `flow`, `stats`, `rows` (no real UI in them). **Night only:** every slide that carries a real product UI crop (`shot`, `canvas`, `tall`, `nodes`), plus cover, section, statement, bignum and close. A diagram deck reaches about 30% Dawn through flows, stats and rows. First and last slide Night; never 3 Dawn in a row.
+- Decks: no grid at all: no hairlines crossing the slide and no + markers (only `deck.html`; social keeps its grid).
 - PDFs: white, no texture.
 - Email: dawn silk, dawn ribbon or ice silk.
 - Key phrase in blue (#5281F4, from the Ice palette): only in headlines on light palettes (dawn, ice, white), JSON `"_kp":"blue"`, and only if the word stays legible over the texture. Otherwise violet.
+
+## 3b. Remaking an existing deck or PDF of slides
+
+A PDF or PPTX of slides is a **deck**: use `deck.html`, even if the file arrives as a PDF. Do not change, add or drop information.
+1. Look at every page as an image (`pdftoppm -r 60 -jpeg`), not only the text: diagrams carry information.
+2. Map each source page to one slide type: `cover`, `section`, `statement`, `close`, `text` (explanation), `flow` (steps left to right: 3 to 5 in one row, 6 to 8 in two tiers; optional dashed group and wire labels), `stats` (2 to 4 big numbers in columns, never cards), `shot` (one real screenshot + text), `rows` (a table: mono label + text per row, max 8, or 6 with a boxed question line; optional code block; worked examples, safeguards, glossaries), `canvas` (ONE wide capture, 2.2:1 or wider, across the full width; title + one line), `tall` (a capture narrower than 2.2:1 on the left at full height + up to 5 text groups on the right: mAIstro canvases of 10 to 20 nodes), `nodes` (rows of real node crops + text, max 6).
+   - **Notes (support text under a diagram).** `flow`, `nodes`, `canvas` and `rows` take 1 to 3 note blocks at the foot (`.notes > .nb`, optional mono `.k` label + `.v` text at 24 px) and the slide gets class `has-note`. Use them for the callouts, tips and "why" boxes that sit under a diagram on the source page, in source order. **Never split a page into 2 slides just for its callouts.** Two or more flows or diagrams on one page are the only other reason to split; the continuation keeps the eyebrow and has no title. `render.py` fails more than 3 note blocks or `.notes` on any other layout.
+3. Real product UI (canvases, node lists) stays as a clean crop, flat, 1 px border, 8 px radius, on Night. Never put a dark crop on Dawn. Use the original capture from `Product Screenshots/` when it exists; a crop from the source PDF only at 2x or more.
+4. **One source page = one slide.** A page that fits a type is never split, and a title is never repeated on a second slide. Only a page that fits no type, or a canvas too tall for the band, may become two slides (for a canvas: left half and right half of the SAME capture). Otherwise ask the brand owner. Never invent a layout or add CSS.
+   - Canvas rule (one slide in almost every case): measure the capture. **2.2:1 or wider → `canvas`. Narrower → `tall`**, with the source groups as `.g` (label `.k` + text `.v`, max 5). `render.py` fails a canvas under 2.2:1, a tall at 2.2:1 or wider, and more than 5 groups. **Two slides only if** the page has more than 5 text groups, or the capture is taller than 1:1.6; then show the top half and the bottom half of the SAME capture, keep the groups in source order, and put the title on the first slide only (the second keeps just the eyebrow). Never repeat a title.
+   - Canvas: use the original capture from `Product Screenshots/` or the highest-resolution render of the page, shown whole and never stretched. `render.py` fails an image under 1100x330 px on a canvas slide or upscaled more than 1.05x.
+   - Flow with 6 to 8 steps: two tiers (`.tiers`), up to 4 steps each, read left to right then the second tier; `.grp` for a dashed group of 2 steps (its label goes in `.bound-label`); `small.edge` for a label on the wire to the next step. Steps keep the source number in `<small>`. A page with 8 nodes is ONE slide.
+   - Close slide: the CTA is optional. If the source has no call to action, delete `.cta` (never invent one). The last slide is always Night.
+   - Logo (Francy, 2026-12-21): the NeuralSeek logo replaces the `neuralseek.com` text. It goes on the cover (lockup) and the close slide; it is not required on every slide, and the URL text is not used. Other slides carry only the page number.
+5. Drop only decoration (icons, 3D art, repeated footers, colored box outlines) and list each drop in a short note.
+6. Run `render.py`; it checks size (24 px min), 4 bullets max, logo overlap, safe margin, image size and the Night/Dawn rhythm.
+7. Run the word check. It fails if any phrase is changed, shortened, added or repeated:
+   ```bash
+   pdftotext -layout source.pdf - | head   # sanity check that the PDF has text
+   python compare_words.py --source source.pdf --deck my-deck.html --image-pages 5,7 --dropped dropped.txt
+   ```
+   `--image-pages`: source pages whose text lives inside a screenshot or canvas. `dropped.txt`: one phrase per line of real decoration you removed (repeated footers; each line is removed wherever it appears in the source, and the page number at the end of each source page is ignored). The check counts words (every source word, the same number of times); the reading order is only a warning, because `pdftotext` reads multi-column pages row by row. A changed word can hide only if the same word also appears on an `--image-pages` page. Do not edit the source words to make it pass: fix the deck.
 
 ## 4. Render and check
 
@@ -121,6 +144,7 @@ brand-system/
   examples-content/        ← sample JSON copy for render.py
   previews/                ← what each template must look like
   render.py                ← fill + render + QA
+  compare_words.py         ← remakes: fails if any source word is changed, added, repeated or dropped
 ../textures/               ← official backgrounds, full resolution (never regenerate)
 ../NeuralSeek Logos/       ← logo files (white text on dark, ink text on light)
 ```

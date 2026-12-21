@@ -1,7 +1,7 @@
 ---
 title: NeuralSeek brand textures (v3)
 summary: >-
-  Official generated background textures for brand v3. Use these files instead of generating or improvising backgrounds. Social textures carry 3-4% grain; deck textures have none.
+  Official generated background textures for brand v3. Use these files instead of generating or improvising backgrounds. Social textures carry 3-4% grain; deck textures have none (the files are smoothed with a Gaussian blur, sigma 2.5, so no grain shows even on dark areas; never re-add grain to a deck).
 status: current
 tags: [brand, v3, textures, backgrounds, social, decks, night, dawn, aurora, bloom, ice]
 ---
@@ -50,8 +50,8 @@ Only Night and Dawn, max 2 backgrounds per deck, and the **same style** across t
 
 | File | Use |
 |---|---|
-| `night-silk.jpg`, `night-streak.jpg`, `night-ribbon.jpg` | Cover, section dividers, data slides, close |
-| `dawn-silk.jpg`, `dawn-streak.jpg`, `dawn-ribbon.jpg` | Product and customer slides |
+| `night-silk.jpg`, `night-ribbon.jpg` (not `night-streak`) | Cover, section dividers, data slides, close |
+| `dawn-silk.jpg`, `dawn-ribbon.jpg` (not `dawn-streak`) | Product and customer slides |
 
 ## More textures from the brand kit
 
