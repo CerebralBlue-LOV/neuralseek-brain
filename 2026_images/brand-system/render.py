@@ -121,7 +121,10 @@ QA_JS = """
       }
     }
     if (fr.classList.contains('s-nodes') && fr.querySelectorAll('.rows > .row').length > 6) issues.push(`${n}: nodes has more than 6 rows. Split by node group only if the source page does.`);
-    if (fr.classList.contains('s-rows') && fr.querySelectorAll('.table > .tr').length > 6) issues.push(`${n}: rows has more than 6 rows (max 6).`);
+    if (fr.classList.contains('s-rows') && fr.querySelectorAll('.table > .tr').length > (fr.querySelector('.ask') ? 6 : 8)) issues.push(`${n}: rows has too many rows (max 8, or 6 with an .ask line).`);
+    if (fr.querySelectorAll('.notes > .nb').length > 3) issues.push(`${n}: notes has more than 3 blocks.`);
+    if (fr.querySelector('.notes') && !fr.classList.contains('has-note')) issues.push(`${n}: slide has .notes but not the has-note class.`);
+    if (fr.querySelector('.notes') && !/s-(flow|nodes|canvas|rows)/.test(fr.className)) issues.push(`${n}: notes only go on flow, nodes, canvas or rows slides.`);
     if (fr.classList.contains('s-tall') && fr.querySelectorAll('.groups > .g').length > 5) issues.push(`${n}: tall has more than 5 text groups (max 5). See START_HERE 3b for the two-slide rule.`);
     fr.querySelectorAll('.s-canvas .window img, .s-tall .window img').forEach(im => {
       if (!im.naturalWidth) return;
