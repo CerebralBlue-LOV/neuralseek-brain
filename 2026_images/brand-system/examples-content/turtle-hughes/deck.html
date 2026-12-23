@@ -4,6 +4,7 @@
 <meta name="ns-template" content="deck">
 <meta name="ns-output" content="pdf">
 <link rel="stylesheet" href="../../tokens/brand.css">
+<script src="../../tokens/deck.js"></script>
 <style>
 /* LOCKED LAYOUT. Do not edit. Duplicate, reorder or delete whole <section> slides; change only text in [data-slot]. */
 .fmt-slide .eyebrow{position:absolute;left:120px;top:100px;font-size:20px}
@@ -15,6 +16,11 @@
 .fmt-slide .body li::before{content:'';position:absolute;left:0;top:.62em;width:14px;height:2px;background:var(--kp)}
 /* deck grid: none. No hairlines and no + markers in decks (Francy, 2026-12-21) */
 .fmt-slide .grid{display:none}
+/* mAIstro keeps its spelling in uppercase labels (deck.js adds the class) */
+.fmt-slide .nc{text-transform:none}
+/* title sizes: m or s when the title must fit in one line (check_deck.py --fix sets it) */
+.fmt-slide .title[data-size=m]{font-size:60px;width:1680px}
+.fmt-slide .title[data-size=s]{font-size:52px;width:1680px}
 /* cover */
 .s-cover{--scrim:linear-gradient(90deg,rgba(var(--s),var(--sa)) 0%,rgba(var(--s),calc(var(--sa)*.7)) 55%,rgba(var(--s),0) 85%)}
 .s-cover .copy{position:absolute;left:120px;top:300px;width:1180px}
@@ -56,22 +62,44 @@
   font:500 32px/1.2 var(--font-body);color:var(--fg)}
 .s-flow .node small{display:block;margin-top:8px;font:500 20px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
 .s-flow .step:not(:last-child) .node::after{content:'';position:absolute;left:100%;top:50%;width:56px;height:2px;background:var(--wire)}
+/* arrowhead of the flow wire */
+.s-flow .step:not(:last-child) .node::before{content:'';position:absolute;right:-56px;top:50%;margin-top:-7px;border:solid transparent;border-width:8px 0 8px 14px;border-left-color:var(--fg)}
+.s-flow .tiers .step:not(:last-child) .node::before{right:-120px}
 .s-flow .node.hl{background:var(--btn-bg);border-color:transparent;color:var(--btn-fg)}
 .s-flow .node.hl small{color:inherit;opacity:.85}
 .s-flow .cap{margin-top:28px;font-size:26px;line-height:1.35;color:var(--fg)}
 /* two tiers: 4 columns, up to 4 steps per tier (8 in total). Read left to right, then the second tier.
-   .grp = dashed group of 2 steps inside a tier (spans 2 columns), label in .bound-label.
    small.edge = label on the wire to the NEXT step (two short lines max, about 9 characters each). */
 .s-flow .tiers{position:absolute;left:120px;right:120px;top:310px;display:flex;flex-direction:column;gap:104px}
 .s-flow .tiers .steps{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:120px}
 .s-flow .tiers .node{height:120px}
 .s-flow .tiers .cap{margin-top:16px;font-size:24px;line-height:1.3}
 .s-flow .tiers .step:not(:last-child) .node::after{width:120px}
-.s-flow .tiers .step:has(+ .grp) .node::after{width:104px}
-.s-flow .tiers .step:has(+ .grp) .edge{width:112px}
-.s-flow .tiers .grp{grid-column:span 2;align-self:start;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:120px;margin:-64px -24px -24px -8px;padding:64px 24px 24px 8px;border:2px dashed var(--dash);border-radius:16px;background:rgba(var(--s),.55)}
-.s-flow .tiers .grp .bound-label{left:28px;top:24px}
-.s-flow .edge{position:absolute;left:100%;top:12px;width:120px;text-align:center;font:500 18px/1.15 var(--font-mono);letter-spacing:.04em;text-transform:none;color:var(--fg);z-index:2}
+.s-flow .edge{position:absolute;left:100%;top:12px;width:56px;text-align:center;font:500 18px/1.15 var(--font-mono);letter-spacing:.04em;text-transform:none;color:var(--fg);z-index:2}
+.s-flow .tiers .edge{width:120px}
+/* diagram: boxes joined by arrows that are NOT one straight line: branches (YES / NO), returns, two arrows out of one box, dashed groups.
+   Nodes .dn: data-id, data-at="column,row" (row may be 1.5 to sit between two rows), .nm name, optional <small> source number, optional p caption. check_deck.py --fix picks the highlighted node (.hl).
+   Real UI: <div class="dn ui" data-id data-at><img src alt="exact node name"></div>.
+   Wires .dw: data-from, data-to, optional label text. Class dash = dashed wire. Class back = return arrow under the row.
+   Group .dgrp: data-id, data-has="7 8", label text. A wire may start or end at a group.
+   deck.js places everything and draws ONLY the wires declared here: one .dw per arrow on the source page. Never write positions by hand. Night or Dawn. */
+.s-diagram{--dash:color-mix(in srgb,var(--fg) 45%,transparent);--wire:color-mix(in srgb,var(--fg) 75%,transparent)}
+.frame.s-diagram{--scrim:linear-gradient(rgba(var(--s),.38),rgba(var(--s),.38))}
+.s-diagram .title{position:absolute;left:120px;top:150px;width:1500px;font-size:64px}
+.s-diagram .dn{position:absolute;padding:20px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2;
+  background:linear-gradient(rgba(var(--s),.62),rgba(var(--s),.62)),var(--glass-bg);border:1px solid var(--glass-bd);border-radius:12px}
+.s-diagram .dn .nm{font:500 28px/1.2 var(--font-body);color:var(--fg)}
+.s-diagram .dn small{margin-right:10px;font:500 22px/1 var(--font-mono);color:var(--fg2)}
+.s-diagram .dn p{margin-top:8px;font-size:24px;line-height:1.3;color:var(--fg);text-wrap:balance}
+/* .ui = a real node crop as a diagram node (<img alt="node name">), Night only */
+.s-diagram .dn.ui{padding:0;border:0;background:none}
+.s-diagram .dn.ui img{display:block;width:100%;border-radius:8px}
+.s-diagram .dn.hl{background:var(--btn-bg);border-color:transparent}
+.s-diagram .dn.hl .nm,.s-diagram .dn.hl small,.s-diagram .dn.hl p{color:var(--btn-fg)}
+.s-diagram .dgrp{position:absolute;padding:16px 24px;border:2px dashed var(--dash);border-radius:16px;background:rgba(var(--s),.68);font:500 20px/1.2 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--kp)}
+.s-diagram .dsvg{position:absolute;left:0;top:0;overflow:visible;z-index:1;fill:none;stroke:var(--wire);stroke-width:2}
+.s-diagram .dsvg .hd{fill:var(--fg);stroke:none}
+.s-diagram .dw{position:absolute;z-index:3;padding:2px 6px;border-radius:4px;background:rgba(var(--s),.6);font:500 20px/1.25 var(--font-mono);font-style:normal;color:var(--fg);white-space:nowrap}
 /* bignum: one or two giant lines over the texture (like 3 weeks to 13 min) */
 .s-bignum{--scrim:linear-gradient(90deg,rgba(var(--s),var(--sa)) 0%,rgba(var(--s),calc(var(--sa)*.6)) 55%,rgba(var(--s),0) 85%)}
 .s-bignum .big{position:absolute;left:120px;top:280px;width:1500px;font-family:var(--font-display);font-weight:600;letter-spacing:-.04em;line-height:1;font-size:220px;color:var(--fg)}
@@ -104,8 +132,10 @@
 .s-nodes{--scrim:linear-gradient(90deg,rgba(var(--s),.7) 0%,rgba(var(--s),.45) 60%,rgba(var(--s),.2) 100%)}
 .s-nodes .title{position:absolute;left:120px;top:140px;width:1500px;font-size:64px}
 .s-nodes .rows{position:absolute;left:120px;right:120px;top:270px;list-style:none}
-.s-nodes .row{display:grid;grid-template-columns:600px 1fr;gap:56px;align-items:center;border-top:1px solid var(--line);padding:14px 0;min-height:104px}
-.s-nodes .row .window{height:76px}
+.s-nodes .row{display:grid;grid-template-columns:560px 1fr;gap:56px;align-items:center;border-top:1px solid var(--line);padding:10px 0;min-height:108px}
+/* the crop is the node alone, edge to edge (any width): shown whole, never padded and never cut */
+.s-nodes .row .window{height:88px;border:0;border-radius:0;background:none;overflow:visible}
+.s-nodes .row .window img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 .s-nodes .row .txt{font-size:28px;line-height:1.3;color:var(--fg2)}
 /* canvas: ONE wide real capture (mAIstro canvas, flow, long diagram) across the full width, never cropped, never stretched.
    Night only. Title 1 line + optional 1 line caption. If the capture is too tall for this band, use 2 canvas slides (left half / right half of the SAME capture). */
@@ -115,7 +145,7 @@
 .s-canvas .window{position:absolute;left:96px;right:96px;top:330px;height:600px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:0;overflow:visible}
 .s-canvas .window img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border:1px solid var(--win-bd);border-radius:8px;background:#fff}
 /* rows: table of rows, mono label left + text right (worked examples, safeguards, glossaries). Max 8 rows (6 with .ask). No UI crops, so Night or Dawn.
-   .ask = optional boxed line under the title (a question, a query). Inside .txt a <code> block is allowed (mono, 24 px). */
+   .ask = optional boxed line under the title (a question, a query, or the heading of the table). Inside .txt a <code> block is allowed (mono, 24 px). */
 .s-rows{--scrim:linear-gradient(rgba(var(--s),.6),rgba(var(--s),.6))}
 .s-rows .title{position:absolute;left:120px;top:150px;width:1500px;font-size:64px}
 .s-rows .ask{position:absolute;left:120px;right:120px;top:270px;padding:18px 28px;border:2px solid var(--kp);border-radius:8px;font:500 28px/1.3 var(--font-mono);color:var(--fg)}
@@ -137,13 +167,15 @@
 .s-tall .g .k{font:500 20px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--kp)}
 .s-tall .g .v{margin-top:6px;font-size:24px;line-height:1.3;color:var(--fg)}
 /* notes: 1 to 3 text blocks at the foot of a flow, nodes, canvas or rows slide (callouts, "why", tips). Add class has-note to the slide.
-   .nb = optional .k label (mono) + .v text (24 px). Write literal numbers ("1. Reads...") in the text; list markers do not count as words. */
-.s-flow .notes,.s-nodes .notes,.s-canvas .notes,.s-rows .notes{position:absolute;left:120px;right:120px;bottom:130px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:28px}
+   .nb = optional .k label (mono) + .v text (24 px). Numbered steps: <ol start="1"> (list markers do not count as words). */
+.s-flow .notes,.s-nodes .notes,.s-canvas .notes,.s-rows .notes,.s-diagram .notes{position:absolute;left:120px;right:120px;bottom:130px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:28px}
 .notes .nb{padding:16px 24px;border-left:3px solid var(--kp);border-radius:0 8px 8px 0;background:rgba(var(--s),.55)}
 .notes .nb .k{font:500 20px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--kp)}
 .notes .nb .v{margin-top:6px;font-size:24px;line-height:1.3;color:var(--fg)}
 .notes .nb .v p+p,.notes .nb .v li+li{margin-top:4px}
 .notes .nb .v ul{list-style:none}
+.notes .nb .v ol{padding-left:34px}
+.notes .nb .v strong,.fmt-slide .txt strong{font-weight:500;color:var(--fg)}
 .s-flow.has-note .bound{top:290px}
 .s-flow.has-note .steps{top:320px}
 .s-flow.has-note .bound .steps{top:auto}
@@ -151,6 +183,7 @@
 .s-nodes.has-note .row{min-height:84px;padding:10px 0}
 .s-nodes .row .lab{font:500 26px/1.3 var(--font-mono);color:var(--kp)}
 .s-canvas.has-note .window{height:520px}
+.fmt-slide.s-canvas:has(.cap[data-max-lines="2"]) .window{top:370px;height:560px}
 .s-rows.has-note .tr{padding:12px 0}
 .s-rows .table:has(.tr:nth-child(7)) .tr{padding:8px 0}
 .s-rows .table:has(.tr:nth-child(7)) .tr .txt{font-size:26px}
@@ -159,8 +192,8 @@
 .s-close .copy{position:absolute;left:120px;top:340px;width:1300px}
 .s-close .headline{font-size:104px}
 .s-close .cta{font-size:32px;padding:26px 46px;margin-top:60px}
-/* Night and Dawn: lighter scrim on flow, canvas and rows so the texture keeps its brand color (Francy, 2026-12-21). 0.38 is the lowest flow value that passes the 4.5:1 contrast QA. */
-.frame.s-flow{--scrim:linear-gradient(rgba(var(--s),.38),rgba(var(--s),.38))}
+/* Night and Dawn: lighter scrim on flow, canvas and rows so the texture keeps its brand color (Francy, 2026-12-21). 0.42 is the lowest flow value that passes the 4.5:1 contrast QA with 3-line captions. */
+.frame.s-flow{--scrim:linear-gradient(rgba(var(--s),.42),rgba(var(--s),.42))}
 .frame.s-canvas{--scrim:linear-gradient(rgba(var(--s),.25),rgba(var(--s),.25))}
 .frame.s-rows{--scrim:linear-gradient(rgba(var(--s),.28),rgba(var(--s),.28))}
 </style></head>
@@ -169,356 +202,252 @@
   RULES: palettes Night and Dawn only, max 2 backgrounds per deck, no grain (deck textures have none).
   COLOR RHYTHM (Francy, 2026-12-21): about 70% Night, about 30% Dawn. First and last slide Night. Never more than 2 Dawn slides in a row.
   Night ONLY (they carry real product UI): shot, canvas, tall, nodes. Night by default: cover, section, statement, bignum, close.
-  Night or Dawn (no UI crops): flow, stats, rows, text. Dawn also: content, split. A diagram deck reaches 30% Dawn with flow, stats and rows.
-  SLIDE TYPES: cover, section, content, text, flow (3-5 steps in 1 row, 6-8 in 2 tiers), stats, rows (table of mono label + text),
+  Night or Dawn (no UI crops): flow, diagram, stats, rows, text. Dawn also: content, split.
+  Do not choose by hand: check_deck.py --fix sets palettes, page numbers, title sizes and the key phrase, the same way every time.
+  SLIDE TYPES: cover, section, content, text, flow (ONE straight chain: 3-5 steps in 1 row, 6-8 in 2 tiers), diagram (any other boxes and arrows), stats, rows (table of mono label + text),
   shot, canvas (wide capture, 2.2:1 or more), tall (capture under 2.2:1 + up to 5 text groups), nodes (max 6 rows), bignum, split, statement, close. Nothing else.
   A source deck that does not fit these types: ask the brand owner; never invent a layout.
   One idea per slide. Title max 2 lines. Body max 4 bullets of one line each. Body text 24 px minimum. One CTA, on the close slide.
-  Cover with a partner: keep .lockup and set the partner name or <img>. Without partner: delete the .lockup div.
-  Page numbers: update data-slot="pg" by hand (01, 02 ...).
+  Cover with a partner: keep .lockup and set the partner name or <img>. Without partner: keep the logo tile, delete .joiner and the partner tile.
+  data-src="3" on a <section> = page of the source deck that it remakes (required in remakes; the checks compare page by page).
 -->
 
-<section class="frame fmt-slide s-cover" data-palette="night" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">mAIstro agents · Flask · Postgres</div>
-  <div class="copy">
-    <h1 class="headline" data-slot="headline" data-max-lines="2">From question to <span class="kp">answer</span></h1>
-    <p class="sub" data-slot="sub" data-max-lines="2">How the Turtle &amp; Hughes inventory chatbot turns a plain-English question into SQL, an answer, a chart and a file.</p>
-  </div>
+<section data-src="1" class="frame fmt-slide s-cover" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow"><span>mAIstro</span> AGENTS · FLASK · POSTGRES</div>
+  <div class="copy"><h1 class="headline" data-slot="headline" data-max-lines="2">From <span class="kp">question to answer</span></h1>
+  <p class="sub" data-slot="sub" data-max-lines="2">How the Turtle &amp; Hughes inventory chatbot turns a plain-English question into SQL, an answer, a chart and a file.</p></div>
   <div class="lockup"><div class="glass"><div class="logo"></div></div></div>
   <div class="pg foot" data-slot="pg">01</div>
 </section>
 
-<section class="frame fmt-slide s-stats" data-palette="night" data-texture="silk">
+<section data-src="2" class="frame fmt-slide s-stats" data-palette="dawn" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">The system at a glance</div>
-  <h2 class="title" data-slot="title" data-max-lines="2">Ask in plain English. Get <span class="kp">an answer, a chart and a file.</span></h2>
-  <ul class="stats">
-    <li class="stat"><div class="val" data-slot="val">5</div><div class="lbl" data-slot="lbl">agents work together on every question</div></li>
-    <li class="stat"><div class="val" data-slot="val">3</div><div class="lbl" data-slot="lbl">SQL statements written per data question</div></li>
-    <li class="stat"><div class="val" data-slot="val">46</div><div class="lbl" data-slot="lbl">chart types the browser can draw</div></li>
-  </ul>
+  <h2 class="title" data-slot="title" data-max-lines="2">Ask in plain English. <span class="kp">Get an answer, a chart and a file.</span></h2>
+  <ul class="stats"><li class="stat"><div class="val" data-slot="val">5</div><div class="lbl" data-slot="lbl">agents work together on every question</div></li><li class="stat"><div class="val" data-slot="val">3</div><div class="lbl" data-slot="lbl">SQL statements written per data question</div></li><li class="stat"><div class="val" data-slot="val">46</div><div class="lbl" data-slot="lbl">chart types the browser can draw</div></li></ul>
   <div class="note" data-slot="note">Every answer is built from the rows a live query returned. Nothing is invented.</div>
   <div class="pg foot" data-slot="pg">02</div>
 </section>
 
-<section class="frame fmt-slide s-flow" data-palette="dawn" data-texture="silk">
+<section data-src="3" class="frame fmt-slide s-diagram" data-palette="night" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">The big picture</div>
-  <h2 class="title" data-slot="title" data-max-lines="2">One question, <span class="kp">five agents</span></h2>
-  <div class="tiers">
-    <ul class="steps">
-      <li class="step"><div class="node">Chat UI<small>1</small></div><p class="cap" data-slot="cap">React app sends the question</p></li>
-      <li class="step"><div class="node">Flask API<small>2</small></div><p class="cap" data-slot="cap">Saves, streams, scopes to user</p></li>
-      <li class="step"><div class="node hl">orchestrator<small>3</small></div><small class="edge" data-slot="edge">question</small><p class="cap" data-slot="cap">Coordinates the other agents</p></li>
-      <li class="step"><div class="node">SQL_generator<small>4</small></div><p class="cap" data-slot="cap">Writes 3 PostgreSQL statements</p></li>
-    </ul>
-    <ul class="steps">
-      <li class="step"><div class="node">export_query<small>5</small></div><small class="edge" data-slot="edge">rows</small><p class="cap" data-slot="cap">Runs the SQL, retries, caches</p></li>
-      <li class="step"><div class="node">Answer + chart<small>6</small></div><small class="edge" data-slot="edge">after the answer</small><p class="cap" data-slot="cap">Text and chart return to chat</p></li>
-      <li class="grp"><div class="bound-label" data-slot="bound">After the answer · background jobs</div>
-        <div class="step"><div class="node">doc_generation<small>7</small></div><p class="cap" data-slot="cap">Builds the CSV or XLSX file</p></div>
-        <div class="step"><div class="node">Summarizer<small>8</small></div><p class="cap" data-slot="cap">Folds old turns into a summary</p></div>
-      </li>
-    </ul>
+  <h2 class="title" data-slot="title" data-max-lines="1">One question, <span class="kp">five agents</span></h2>
+  <div class="dg" data-cols="4">
+    <div class="dgrp" data-id="g" data-has="7 8" data-slot="group">After the answer · background jobs</div>
+    <div class="dn" data-id="1" data-at="1,1"><div class="nm" data-slot="nm"><small>1</small>Chat UI</div><p data-slot="cap">React app sends the question</p></div>
+    <div class="dn" data-id="2" data-at="2,1"><div class="nm" data-slot="nm"><small>2</small>Flask API</div><p data-slot="cap">Saves, streams, scopes to user</p></div>
+    <div class="dn hl" data-id="3" data-at="3,1"><div class="nm" data-slot="nm"><small>3</small>orchestrator</div><p data-slot="cap">Coordinates the other agents</p></div>
+    <div class="dn" data-id="6" data-at="4,1"><div class="nm" data-slot="nm"><small>6</small>Answer + chart</div><p data-slot="cap">Text and chart return to chat</p></div>
+    <div class="dn" data-id="4" data-at="3,2"><div class="nm" data-slot="nm"><small>4</small>SQL_generator</div><p data-slot="cap">Writes 3 PostgreSQL statements</p></div>
+    <div class="dn" data-id="5" data-at="4,2"><div class="nm" data-slot="nm"><small>5</small>export_query</div><p data-slot="cap">Runs the SQL, retries, caches</p></div>
+    <div class="dn" data-id="7" data-at="2,3"><div class="nm" data-slot="nm"><small>7</small>doc_generation</div><p data-slot="cap">Builds the CSV or XLSX file</p></div>
+    <div class="dn" data-id="8" data-at="3,3"><div class="nm" data-slot="nm"><small>8</small>Summarizer</div><p data-slot="cap">Folds old turns into a summary</p></div>
+    <i class="dw" data-from="1" data-to="2"></i>
+    <i class="dw" data-from="2" data-to="3"></i>
+    <i class="dw" data-from="3" data-to="6"></i>
+    <i class="dw" data-from="3" data-to="4">question</i>
+    <i class="dw" data-from="4" data-to="5"></i>
+    <i class="dw" data-from="5" data-to="6">rows</i>
+    <i class="dw dash" data-from="2" data-to="g">after the answer</i>
   </div>
   <div class="pg foot" data-slot="pg">03</div>
 </section>
 
-<section class="frame fmt-slide s-rows has-ask has-note" data-palette="night" data-texture="silk">
+<section data-src="4" class="frame fmt-slide s-rows has-ask has-note" data-palette="dawn" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">Orchestrator · agent 1 of 5</div>
   <h2 class="title" data-slot="title" data-max-lines="1">The orchestrator runs the <span class="kp">whole question</span></h2>
   <div class="ask" data-slot="ask">Six inputs per run</div>
-  <ul class="table">
-    <li class="tr"><div class="lab" data-slot="lab">question</div><div class="txt" data-slot="txt">what the user typed</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">chat_history</div><div class="txt" data-slot="txt">the latest turns, verbatim</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">summary</div><div class="txt" data-slot="txt">older turns, condensed</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">username</div><div class="txt" data-slot="txt">who asked, and the cache index</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">message_id</div><div class="txt" data-slot="txt">this answer’s database id</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">chat_id</div><div class="txt" data-slot="txt">this conversation’s id</div></li>
-  </ul>
-  <div class="notes">
-    <div class="nb"><div class="k" data-slot="k">What it does first</div><div class="v" data-slot="v"><ul>
-      <li>1. Reads data_dictionary: every column, its type and its meaning.</li>
-      <li>2. Adds today’s date, so “last month” has a meaning.</li>
-    </ul></div></div>
-    <div class="nb"><div class="v" data-slot="v"><ul>
-      <li>3. Calls SQL_generator to write the SQL.</li>
-      <li>4. Checks the output: SELECT means a data question, anything else is a plain-text reply.</li>
-    </ul></div></div>
-  </div>
+  <ul class="table"><li class="tr"><div class="lab" data-slot="lab">question</div><div class="txt" data-slot="txt">what the user typed</div></li><li class="tr"><div class="lab" data-slot="lab">chat_history</div><div class="txt" data-slot="txt">the latest turns, verbatim</div></li><li class="tr"><div class="lab" data-slot="lab">summary</div><div class="txt" data-slot="txt">older turns, condensed</div></li><li class="tr"><div class="lab" data-slot="lab">username</div><div class="txt" data-slot="txt">who asked, and the cache index</div></li><li class="tr"><div class="lab" data-slot="lab">message_id</div><div class="txt" data-slot="txt">this answer’s database id</div></li><li class="tr"><div class="lab" data-slot="lab">chat_id</div><div class="txt" data-slot="txt">this conversation’s id</div></li></ul>
+  <div class="notes"><div class="nb"><div class="k" data-slot="k">What it does first</div><div class="v" data-slot="v"><ol start="1"><li>Reads <span class="mono">data_dictionary</span>: every column, its type and its meaning.</li><li>Adds today’s date, so “last month” has a meaning.</li></ol></div></div><div class="nb"><div class="v" data-slot="v"><ol start="3"><li>Calls <span class="mono">SQL_generator</span> to write the SQL.</li><li>Checks the output: SELECT means a data question, anything else is a plain-text reply.</li></ol></div></div></div>
+
   <div class="pg foot" data-slot="pg">04</div>
 </section>
 
-<section class="frame fmt-slide s-canvas" data-palette="night" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">Orchestrator · the canvas in mAIstro</div>
+<section data-src="5" class="frame fmt-slide s-canvas" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Orchestrator · the canvas in <span>mAIstro</span></div>
   <h2 class="title" data-slot="title" data-max-lines="1">Sixteen nodes, <span class="kp">two paths</span></h2>
-  <div class="window" data-slot="screenshot"><img src="img/p05-canvas.png" alt=""></div>
+  <div class="window" data-slot="screenshot"><img src="img/p05.png" alt=""></div>
+
   <div class="pg foot" data-slot="pg">05</div>
 </section>
 
-<section class="frame fmt-slide s-nodes" data-palette="night" data-texture="silk">
+<section data-src="6" class="frame fmt-slide s-nodes" data-palette="night" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">Orchestrator · nodes 1 to 5</div>
-  <h2 class="title" data-slot="title" data-max-lines="1">Setup: inputs, date and <span class="kp">data dictionary</span></h2>
-  <ul class="rows">
-    <li class="row"><div class="window"><img src="img/p06-node1.png" alt=""></div><div class="txt" data-slot="txt">Gathers the six inputs into one block: question, chat_history, username, message_id, chat_id and summary.</div></li>
-    <li class="row"><div class="window"><img src="img/p06-node2.png" alt=""></div><div class="txt" data-slot="txt">Adds today’s date, so “last month” or “this year” has a meaning.</div></li>
-    <li class="row"><div class="window"><img src="img/p06-node3.png" alt=""></div><div class="txt" data-slot="txt">Reads the data dictionary: every column, its type and its description.</div></li>
-    <li class="row"><div class="window"><img src="img/p06-node4.png" alt=""></div><div class="txt" data-slot="txt">Saves that result under a name so SQL_generator can read it.</div></li>
-    <li class="row"><div class="window"><img src="img/p06-node5.png" alt=""></div><div class="txt" data-slot="txt">Calls the SQL agent. Its output is kept in the variable orchestrator_output.</div></li>
-  </ul>
+  <h2 class="title" data-slot="title" data-max-lines="1">Setup: <span class="kp">inputs, date and data dictionary</span></h2>
+  <ul class="rows"><li class="row"><div class="window"><img src="img/p06-1.png" alt=""></div><div class="txt" data-slot="txt">Gathers the six inputs into one block: question, chat_history, username, message_id, chat_id and summary.</div></li><li class="row"><div class="window"><img src="img/p06-2.png" alt=""></div><div class="txt" data-slot="txt">Adds today’s date, so “last month” or “this year” has a meaning.</div></li><li class="row"><div class="window"><img src="img/p06-3.png" alt=""></div><div class="txt" data-slot="txt">Reads the data dictionary: every column, its type and its description.</div></li><li class="row"><div class="window"><img src="img/p06-4.png" alt=""></div><div class="txt" data-slot="txt">Saves that result under a name so SQL_generator can read it.</div></li><li class="row"><div class="window"><img src="img/p06-5.png" alt=""></div><div class="txt" data-slot="txt">Calls the SQL agent. Its output is kept in the variable orchestrator_output.</div></li></ul>
+
   <div class="pg foot" data-slot="pg">06</div>
 </section>
 
-<section class="frame fmt-slide s-nodes has-note" data-palette="night" data-texture="silk">
+<section data-src="7" class="frame fmt-slide s-diagram has-note" data-palette="night" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">SQL_generator · the canvas</div>
   <h2 class="title" data-slot="title" data-max-lines="1">Two nodes: <span class="kp">one prompt, one variable</span></h2>
-  <ul class="rows">
-    <li class="row"><div class="window"><img src="img/p07-node1.png" alt=""></div><div class="txt" data-slot="txt">1 · Send To LLM<br>One prompt does the work. It reads the question, summary, last turns, username and the data dictionary. Cache is off.</div></li>
-    <li class="row"><div class="lab" data-slot="lab">What it returns</div><div class="txt" data-slot="txt">A data question gets exactly three SQL statements. Anything else gets a plain-text reply, with no SQL.</div></li>
-    <li class="row"><div class="window"><img src="img/p07-node2.png" alt=""></div><div class="txt" data-slot="txt">2 · Set a Variable<br>Saves the output as orchestrator_output, which the orchestrator’s condition then tests for SELECT.</div></li>
-  </ul>
+  <div class="dg" data-cols="2">
+    <div class="dn ui" data-id="1" data-at="1,1"><img src="img/p07-1.png" alt="Send To LLM"></div>
+    <div class="dn ui" data-id="2" data-at="2,1"><img src="img/p07-2.png" alt="Set a Variable"></div>
+    <i class="dw" data-from="1" data-to="2"></i>
+  </div>
   <div class="notes">
-    <div class="nb"><div class="v" data-slot="v">The prompt enforces: SELECT or WITH only, two views, dictionary columns, no JOIN or window functions</div></div>
+    <div class="nb"><div class="k" data-slot="k">1 · Send To LLM</div><div class="v" data-slot="v"><p>One prompt does the work. It reads the question, summary, last turns, username and the data dictionary. Cache is off.</p><p>The prompt enforces: SELECT or WITH only, two views, dictionary columns, no JOIN or window functions</p></div></div>
+    <div class="nb"><div class="k" data-slot="k">What it returns</div><div class="v" data-slot="v">A data question gets exactly three SQL statements. Anything else gets a plain-text reply, with no SQL.</div></div>
+    <div class="nb"><div class="k" data-slot="k">2 · Set a Variable</div><div class="v" data-slot="v">Saves the output as orchestrator_output, which the orchestrator’s condition then tests for SELECT.</div></div>
   </div>
   <div class="pg foot" data-slot="pg">07</div>
 </section>
 
-<section class="frame fmt-slide s-rows has-note" data-palette="dawn" data-texture="silk">
+<section data-src="8" class="frame fmt-slide s-diagram has-note" data-palette="dawn" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">Orchestrator · routing</div>
-  <h2 class="title" data-slot="title" data-max-lines="1">One condition decides the <span class="kp">route</span></h2>
-  <ul class="table">
-    <li class="tr"><div class="lab" data-slot="lab">SQL_generator</div><div class="txt" data-slot="txt">returns SQL, or plain text if the question is not about the data</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Contains SELECT?</div><div class="txt" data-slot="txt">A condition node tests the generator’s output</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">YES · data question</div><div class="txt" data-slot="txt">export_query runs the SQL, then the answer LLM reads the rows</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">NO · plain-text reply</div><div class="txt" data-slot="txt">No query runs. The text is wrapped in the same JSON answer</div></li>
-  </ul>
-  <div class="notes">
-    <div class="nb"><div class="v" data-slot="v">Both routes end in the same shape, {Answer, Visuals, Doc_name}, and pass through the profanity and PII filters.</div></div>
+  <h2 class="title" data-slot="title" data-max-lines="1">One condition <span class="kp">decides the route</span></h2>
+  <div class="dg" data-cols="3">
+    <div class="dn" data-id="1" data-at="1,1.5"><div class="nm" data-slot="nm">SQL_generator</div><p data-slot="cap">returns SQL, or plain text if the question is not about the data</p></div>
+    <div class="dn hl" data-id="2" data-at="2,1.5"><div class="nm" data-slot="nm">Contains SELECT?</div><p data-slot="cap">A condition node tests the generator’s output</p></div>
+    <div class="dn" data-id="3" data-at="3,1"><div class="nm" data-slot="nm">YES · data question</div><p data-slot="cap">export_query runs the SQL, then the answer LLM reads the rows</p></div>
+    <div class="dn" data-id="4" data-at="3,2"><div class="nm" data-slot="nm">NO · plain-text reply</div><p data-slot="cap">No query runs. The text is wrapped in the same JSON answer</p></div>
+    <i class="dw" data-from="1" data-to="2"></i>
+    <i class="dw" data-from="2" data-to="3"></i>
+    <i class="dw" data-from="2" data-to="4"></i>
   </div>
+  <div class="notes"><div class="nb"><div class="v" data-slot="v">Both routes end in the same shape, <span class="mono">{Answer, Visuals, Doc_name}</span>, and pass through the profanity and PII filters.</div></div></div>
   <div class="pg foot" data-slot="pg">08</div>
 </section>
 
-<section class="frame fmt-slide s-nodes" data-palette="night" data-texture="silk">
+<section data-src="9" class="frame fmt-slide s-nodes" data-palette="night" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">Orchestrator · nodes 6 to 9</div>
-  <h2 class="title" data-slot="title" data-max-lines="1">The fork, then the <span class="kp">data path begins</span></h2>
-  <ul class="rows">
-    <li class="row"><div class="window"><img src="img/p09-node1.png" alt=""></div><div class="txt" data-slot="txt">Tests whether SQL_generation agent’s output contains SELECT. True runs nodes 7 to 13. False falls through to nodes 14 to 16.</div></li>
-    <li class="row"><div class="window"><img src="img/p09-node2.png" alt=""></div><div class="txt" data-slot="txt">Runs the SQL, retries up to three times, caches the rows and returns them as the data.</div></li>
-  </ul>
+  <h2 class="title" data-slot="title" data-max-lines="1">The fork, <span class="kp">then the data path begins</span></h2>
+  <ul class="rows"><li class="row"><div class="window"><img src="img/p09-1.png" alt=""></div><div class="txt" data-slot="txt">Tests whether SQL_generation agent's output contains SELECT. True runs nodes 7 to 13. False falls through to nodes 14 to 16.</div></li><li class="row"><div class="window"><img src="img/p09-2.png" alt=""></div><div class="txt" data-slot="txt">Runs the SQL, retries up to three times, caches the rows and returns them as the data.</div></li></ul>
+
   <div class="pg foot" data-slot="pg">09</div>
 </section>
 
-<section class="frame fmt-slide s-flow has-note" data-palette="dawn" data-texture="silk">
+<section data-src="10" class="frame fmt-slide s-diagram has-note" data-palette="dawn" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">export_query · agent 3 of 5</div>
-  <h2 class="title" data-slot="title" data-max-lines="2">Run, check, retry up to <span class="kp">three times</span></h2>
-  <div class="tiers">
-    <ul class="steps">
-      <li class="step"><div class="node">Run SQL<small>1</small></div><p class="cap" data-slot="cap">Postgres node runs the statements</p></li>
-      <li class="step"><div class="node">Clean quotes<small>2</small></div><p class="cap" data-slot="cap">The ’ character replaces '</p></li>
-      <li class="step"><div class="node hl">SQL guard<small>3</small></div><p class="cap" data-slot="cap">Starts with SELECT or WITH? Blank it</p></li>
-    </ul>
-    <ul class="steps">
-      <li class="step"><div class="node">Empty?<small>4</small></div><small class="edge" data-slot="edge">rows</small><p class="cap" data-slot="cap">Empty means try again</p></li>
-      <li class="step"><div class="node">Cache + return<small>5</small></div><p class="cap" data-slot="cap">Rows saved for doc_generation</p></li>
-    </ul>
+  <h2 class="title" data-slot="title" data-max-lines="1">Run, check, <span class="kp">retry up to three times</span></h2>
+  <div class="dg" data-cols="4">
+    <div class="dn" data-id="1" data-at="1,1"><div class="nm" data-slot="nm"><small>1</small>Run SQL</div><p data-slot="cap">Postgres node runs the statements</p></div>
+    <div class="dn" data-id="2" data-at="2,1"><div class="nm" data-slot="nm"><small>2</small>Clean quotes</div><p data-slot="cap">The ’ character replaces&nbsp;'</p></div>
+    <div class="dn" data-id="3" data-at="3,1"><div class="nm" data-slot="nm"><small>3</small>SQL guard</div><p data-slot="cap">Starts with SELECT or WITH? Blank it</p></div>
+    <div class="dn hl" data-id="4" data-at="4,1"><div class="nm" data-slot="nm"><small>4</small>Empty?</div><p data-slot="cap">Empty means try again</p></div>
+    <div class="dn" data-id="5" data-at="4,2"><div class="nm" data-slot="nm"><small>5</small>Cache + return</div><p data-slot="cap">Rows saved for doc_generation</p></div>
+    <i class="dw" data-from="1" data-to="2"></i>
+    <i class="dw" data-from="2" data-to="3"></i>
+    <i class="dw" data-from="3" data-to="4"></i>
+    <i class="dw" data-from="4" data-to="5">rows</i>
+    <i class="dw back" data-from="4" data-to="1">Empty result: ask SQL_generator for a new query (max 3 loops)</i>
   </div>
-  <div class="notes">
-    <div class="nb"><div class="v" data-slot="v">Empty result: ask SQL_generator for a new query (max 3 loops)</div></div>
-    <div class="nb"><div class="k" data-slot="k">Why step 3 exists</div><div class="v" data-slot="v">When the database returns nothing, NeuralSeek chains the previous text into the next node, so the SQL itself can arrive as the “result”. Without the guard it would be cached and exported as a CSV.</div></div>
-  </div>
+  <div class="notes"><div class="nb"><div class="k" data-slot="k">Why step 3 exists</div><div class="v" data-slot="v">When the database returns nothing, NeuralSeek chains the previous text into the next node, so the SQL itself can arrive as the “result”. Without the guard it would be cached and exported as a CSV.</div></div></div>
   <div class="pg foot" data-slot="pg">10</div>
 </section>
 
-<section class="frame fmt-slide s-tall" data-palette="night" data-texture="silk">
+<section data-src="11" class="frame fmt-slide s-tall" data-palette="night" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">export_query · the canvas</div>
   <h2 class="title" data-slot="title" data-max-lines="2">Twenty nodes in <span class="kp">five groups</span></h2>
-  <div class="window" data-slot="screenshot"><img src="img/p11-tall.png" alt=""></div>
-  <ul class="groups">
-    <li class="g"><div class="k" data-slot="k">1–4 · Run the query</div><div class="v" data-slot="v">Text carries the SQL. Loop opens a 3-count loop. Postgres runs it. Set a Variable saves the rows as output.</div></li>
-    <li class="g"><div class="k" data-slot="k">5–7 · Clean quotes</div><div class="v" data-slot="v">A Regular Expression swaps each apostrophe for ’ so the rows are safe inside later conditions.</div></li>
-    <li class="g"><div class="k" data-slot="k">8–12 · SQL guard</div><div class="v" data-slot="v">A Javascript Sandbox checks whether output starts with SELECT or WITH. If so, an empty Text overwrites output.</div></li>
-    <li class="g"><div class="k" data-slot="k">13–17 · Retry or exit</div><div class="v" data-slot="v">Empty output: SQL_generator writes a new query. Rows found: Break Loop leaves the loop.</div></li>
-    <li class="g"><div class="k" data-slot="k">18–20 · Cache and return</div><div class="v" data-slot="v">End Loop closes it. Write Cache stores output under the user and message ids. Text returns it.</div></li>
-  </ul>
+  <div class="window" data-slot="screenshot"><img src="img/p11.png" alt=""></div>
+  <ul class="groups"><li class="g"><div class="k" data-slot="k">1–4 · Run the query</div><div class="v" data-slot="v">Text carries the SQL. Loop opens a 3-count loop. Postgres runs it. Set a Variable saves the rows as output.</div></li><li class="g"><div class="k" data-slot="k">5–7 · Clean quotes</div><div class="v" data-slot="v">A Regular Expression swaps each apostrophe for ’ so the rows are safe inside later conditions.</div></li><li class="g"><div class="k" data-slot="k">8–12 · SQL guard</div><div class="v" data-slot="v">A Javascript Sandbox checks whether output starts with SELECT or WITH. If so, an empty Text overwrites output.</div></li><li class="g"><div class="k" data-slot="k">13–17 · Retry or exit</div><div class="v" data-slot="v">Empty output: SQL_generator writes a new query. Rows found: Break Loop leaves the loop.</div></li><li class="g"><div class="k" data-slot="k">18–20 · Cache and return</div><div class="v" data-slot="v">End Loop closes it. Write Cache stores output under the user and message ids. Text returns it.</div></li></ul>
+
   <div class="pg foot" data-slot="pg">11</div>
 </section>
 
-<section class="frame fmt-slide s-nodes" data-palette="night" data-texture="silk">
+<section data-src="12" class="frame fmt-slide s-nodes" data-palette="night" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">Orchestrator · nodes 8 to 13</div>
-  <h2 class="title" data-slot="title" data-max-lines="1">The data path, from <span class="kp">answer to stop</span></h2>
-  <ul class="rows">
-    <li class="row"><div class="window"><img src="img/p12-node1.png" alt=""></div><div class="txt" data-slot="txt">The inventory analyst prompt: question, summary, last turns and the rows. It returns the Answer and Visuals JSON.</div></li>
-    <li class="row"><div class="window"><img src="img/p12-node2.png" alt=""></div><div class="txt" data-slot="txt">Blocks profane text in the answer. Together with node 10 it is the safety check, and both paths use it.</div></li>
-    <li class="row"><div class="window"><img src="img/p12-node3.png" alt=""></div><div class="txt" data-slot="txt">Strips personal data from the answer before it leaves the agent.</div></li>
-    <li class="row"><div class="window"><img src="img/p12-node4.png" alt=""></div><div class="txt" data-slot="txt">Stores the cleaned JSON in the variable answer.</div></li>
-    <li class="row"><div class="window"><img src="img/p12-node5.png" alt=""></div><div class="txt" data-slot="txt">Outputs answer as the agent’s final result, which the backend reads.</div></li>
-    <li class="row"><div class="window"><img src="img/p12-node6.png" alt=""></div><div class="txt" data-slot="txt">Ends the run here, so the plain-text path does not also run.</div></li>
-  </ul>
+  <h2 class="title" data-slot="title" data-max-lines="1">The data path, <span class="kp">from answer to stop</span></h2>
+  <ul class="rows"><li class="row"><div class="window"><img src="img/p12-1.png" alt=""></div><div class="txt" data-slot="txt">The inventory analyst prompt: question, summary, last turns and the rows. It returns the Answer and Visuals JSON.</div></li><li class="row"><div class="window"><img src="img/p12-2.png" alt=""></div><div class="txt" data-slot="txt">Blocks profane text in the answer. Together with node 10 it is the safety check, and both paths use it.</div></li><li class="row"><div class="window"><img src="img/p12-3.png" alt=""></div><div class="txt" data-slot="txt">Strips personal data from the answer before it leaves the agent.</div></li><li class="row"><div class="window"><img src="img/p12-4.png" alt=""></div><div class="txt" data-slot="txt">Stores the cleaned JSON in the variable answer.</div></li><li class="row"><div class="window"><img src="img/p12-5.png" alt=""></div><div class="txt" data-slot="txt">Outputs answer as the agent’s final result, which the backend reads.</div></li><li class="row"><div class="window"><img src="img/p12-6.png" alt=""></div><div class="txt" data-slot="txt">Ends the run here, so the plain-text path does not also run.</div></li></ul>
+
   <div class="pg foot" data-slot="pg">12</div>
 </section>
 
-<section class="frame fmt-slide s-flow" data-palette="dawn" data-texture="silk">
+<section data-src="13" class="frame fmt-slide s-flow has-note" data-palette="dawn" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">Orchestrator · visuals</div>
-  <h2 class="title" data-slot="title" data-max-lines="2">A chart is just <span class="kp">JSON</span> that the backend checks</h2>
-  <ul class="steps">
-    <li class="step"><div class="node">LLM writes a spec</div><p class="cap" data-slot="cap">a JSON object, never code</p></li>
-    <li class="step"><div class="node">Backend validates</div><p class="cap" data-slot="cap">one data shape per family</p></li>
-    <li class="step"><div class="node">Browser draws it</div><p class="cap" data-slot="cap">D3v7, no generated code runs</p></li>
-  </ul>
+  <h2 class="title" data-size="m" data-slot="title" data-max-lines="1">A chart is just JSON that the <span class="kp">backend checks</span></h2>
+  <ul class="steps"><li class="step"><div class="node">LLM writes a spec</div><p class="cap" data-slot="cap">a JSON object, never code</p></li><li class="step"><div class="node">Backend validates</div><p class="cap" data-slot="cap">one data shape per family</p></li><li class="step"><div class="node">Browser draws it</div><p class="cap" data-slot="cap">D3v7, no generated code runs</p></li></ul>
+  <div class="notes"><div class="nb"><div class="v" data-slot="v"><p><strong>Category</strong> · bar, pie, funnel, line</p><p><strong>Series</strong> · grouped, stacked, radar</p><p><strong>Points</strong> · scatter, bubble, hexbin</p><p><strong>Distribution</strong> · histogram, density</p></div></div><div class="nb"><div class="v" data-slot="v"><p><strong>Groups</strong> · boxplot, violin, ridgeline</p><p><strong>Hierarchy</strong> · treemap, sunburst, tree</p><p><strong>Network</strong> · sankey, force, arc</p><p><strong>Heatmaps</strong> · heatmap, calendar, chord</p></div></div><div class="nb"><div class="v" data-slot="v">Also: gauge, candlestick, parallel coordinates, gantt, word cloud, maps. A spec that breaks a rule is dropped: no chart appears, the answer stays.</div></div></div>
+
   <div class="pg foot" data-slot="pg">13</div>
 </section>
 
-<section class="frame fmt-slide s-rows has-note" data-palette="dawn" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">Orchestrator · visuals</div>
-  <ul class="table">
-    <li class="tr"><div class="lab" data-slot="lab">Category</div><div class="txt" data-slot="txt">bar, pie, funnel, line</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Series</div><div class="txt" data-slot="txt">grouped, stacked, radar</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Points</div><div class="txt" data-slot="txt">scatter, bubble, hexbin</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Distribution</div><div class="txt" data-slot="txt">histogram, density</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Groups</div><div class="txt" data-slot="txt">boxplot, violin, ridgeline</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Hierarchy</div><div class="txt" data-slot="txt">treemap, sunburst, tree</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Network</div><div class="txt" data-slot="txt">sankey, force, arc</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Heatmaps</div><div class="txt" data-slot="txt">heatmap, calendar, chord</div></li>
-  </ul>
-  <div class="notes">
-    <div class="nb"><div class="v" data-slot="v">Also: gauge, candlestick, parallel coordinates, gantt, word cloud, maps. A spec that breaks a rule is dropped: no chart appears, the answer stays.</div></div>
-  </div>
+<section data-src="14" class="frame fmt-slide s-canvas" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Orchestrator · guardrails</div>
+  <h2 class="title" data-slot="title" data-max-lines="1">Guardrails: <span class="kp">teaching the PII filter</span></h2>
+  <p class="cap" data-slot="cap" data-max-lines="2">The Remove PII nodes (10 and 16) learn what counts as personal data from the examples saved here. Each example is a sentence and the PII inside it.</p>
+  <div class="window" data-slot="screenshot"><img src="img/p14.png" alt=""></div>
+
   <div class="pg foot" data-slot="pg">14</div>
 </section>
 
-<section class="frame fmt-slide s-canvas has-note" data-palette="night" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">Orchestrator · guardrails</div>
-  <h2 class="title" data-slot="title" data-max-lines="1">Guardrails: teaching the <span class="kp">PII filter</span></h2>
-  <p class="cap" data-slot="cap" data-max-lines="1">The Remove PII nodes (10 and 16) learn what counts as personal data from the examples saved here.</p>
-  <div class="window" data-slot="screenshot"><img src="img/p14-canvas.png" alt=""></div>
-  <div class="notes">
-    <div class="nb"><div class="v" data-slot="v">Each example is a sentence and the PII inside it.</div></div>
-  </div>
+<section data-src="15" class="frame fmt-slide s-nodes has-note" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Orchestrator · nodes 14 to 16</div>
+  <h2 class="title" data-slot="title" data-max-lines="1">The <span class="kp">plain-text path</span></h2>
+  <ul class="rows"><li class="row"><div class="window"><img src="img/p15-1.png" alt=""></div><div class="txt" data-slot="txt">Wraps the generator’s plain-text reply in the same JSON envelope. Answer is set, Visuals and Doc_name stay empty.</div></li><li class="row"><div class="window"><img src="img/p15-2.png" alt=""></div><div class="txt" data-slot="txt">The same profanity check as on the data path.</div></li><li class="row"><div class="window"><img src="img/p15-3.png" alt=""></div><div class="txt" data-slot="txt">The same PII removal as on the data path. The run ends after this node.</div></li></ul>
+  <div class="notes"><div class="nb"><div class="k" data-slot="k">Why wrap it in JSON?</div><div class="v" data-slot="v">Both paths return the same shape, so the backend never needs to know which one ran.</div></div></div>
+
   <div class="pg foot" data-slot="pg">15</div>
 </section>
 
-<section class="frame fmt-slide s-nodes has-note" data-palette="night" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">Orchestrator · nodes 14 to 16</div>
-  <h2 class="title" data-slot="title" data-max-lines="1">The <span class="kp">plain-text path</span></h2>
-  <ul class="rows">
-    <li class="row"><div class="window"><img src="img/p15-node1.png" alt=""></div><div class="txt" data-slot="txt">Wraps the generator’s plain-text reply in the same JSON envelope. Answer is set, Visuals and Doc_name stay empty.</div></li>
-    <li class="row"><div class="window"><img src="img/p15-node2.png" alt=""></div><div class="txt" data-slot="txt">The same profanity check as on the data path.</div></li>
-    <li class="row"><div class="window"><img src="img/p15-node3.png" alt=""></div><div class="txt" data-slot="txt">The same PII removal as on the data path. The run ends after this node.</div></li>
-  </ul>
-  <div class="notes">
-    <div class="nb"><div class="k" data-slot="k">Why wrap it in JSON?</div><div class="v" data-slot="v">Both paths return the same shape, so the backend never needs to know which one ran.</div></div>
-  </div>
+<section data-src="16" class="frame fmt-slide s-flow has-note" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">doc_generation · agent 4 of 5</div>
+  <h2 class="title" data-size="m" data-slot="title" data-max-lines="1">doc_generation turns cached <span class="kp">rows into a file</span></h2>
+  <ul class="steps"><li class="step"><div class="node">readCacheKey<small>1</small></div><p class="cap" data-slot="cap">Reads the rows export_query saved under the user and message ids</p></li><li class="step"><div class="node">Guard<small>2</small></div><p class="cap" data-slot="cap">Stops with no file if the value is empty or looks like SQL</p></li><li class="step"><div class="node">Name it<small>3</small></div><p class="cap" data-slot="cap">A small LLM picks 2 to 5 words, 30 characters at most</p></li><li class="step"><div class="node">createFile<small>4</small></div><p class="cap" data-slot="cap">Writes the data as a .csv file</p></li><li class="step"><div class="node">readB64Doc<small>5</small></div><p class="cap" data-slot="cap">Returns it as a base64 data URI</p></li></ul>
+  <div class="notes"><div class="nb"><div class="k" data-slot="k">The backend keeps it</div><div class="v" data-slot="v">Stored on the message, with a name like items_at_multiple_sites_1534.csv. The chat then shows Download CSV.</div></div><div class="nb"><div class="k" data-slot="k">A blank answer means no file</div><div class="v" data-slot="v">Empty or SQL-looking data never becomes a download.</div></div></div>
+
   <div class="pg foot" data-slot="pg">16</div>
 </section>
 
-<section class="frame fmt-slide s-flow has-note" data-palette="night" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">doc_generation · agent 4 of 5</div>
-  <h2 class="title" data-slot="title" data-max-lines="2">doc_generation turns <span class="kp">cached rows</span> into a file</h2>
-  <ul class="steps">
-    <li class="step"><div class="node">readCacheKey<small>1</small></div><p class="cap" data-slot="cap">Reads the rows export_query saved under the user and message ids</p></li>
-    <li class="step"><div class="node hl">Guard<small>2</small></div><p class="cap" data-slot="cap">Stops with no file if the value is empty or looks like SQL</p></li>
-    <li class="step"><div class="node">Name it<small>3</small></div><p class="cap" data-slot="cap">A small LLM picks 2 to 5 words, 30 characters at most</p></li>
-    <li class="step"><div class="node">createFile<small>4</small></div><p class="cap" data-slot="cap">Writes the data as a .csv file</p></li>
-    <li class="step"><div class="node">readB64Doc<small>5</small></div><p class="cap" data-slot="cap">Returns it as a base64 data URI</p></li>
-  </ul>
-  <div class="notes">
-    <div class="nb"><div class="k" data-slot="k">The backend keeps it</div><div class="v" data-slot="v">Stored on the message, with a name like items_at_multiple_sites_1534.csv. The chat then shows Download CSV.</div></div>
-    <div class="nb"><div class="k" data-slot="k">A blank answer means no file</div><div class="v" data-slot="v">Empty or SQL-looking data never becomes a download.</div></div>
-  </div>
+<section data-src="17" class="frame fmt-slide s-tall" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">doc_generation · the canvas</div>
+  <h2 class="title" data-slot="title" data-max-lines="2">Ten nodes from <span class="kp">cache to file</span></h2>
+  <div class="window" data-slot="screenshot"><img src="img/p17.png" alt=""></div>
+  <ul class="groups"><li class="g"><div class="k" data-slot="k">1–2 · Read</div><div class="v" data-slot="v">Read Cache fetches the rows saved by export_query under the user and message ids. Set a Variable keeps them as output.</div></li><li class="g"><div class="k" data-slot="k">3–5 · Guard</div><div class="v" data-slot="v">If output contains SELECT, or is empty, the flow clears it and Stop ends the run. No file is made.</div></li><li class="g"><div class="k" data-slot="k">6–7 · Name</div><div class="v" data-slot="v">A small Claude Haiku model names the file in 2 to 5 words. Set a Variable saves it as doc_name.</div></li><li class="g"><div class="k" data-slot="k">8–9 · Build</div><div class="v" data-slot="v">Text holds the rows. Create File writes them to a .csv named from doc_name, username, chat_id and message_id.</div></li><li class="g"><div class="k" data-slot="k">10 · Return</div><div class="v" data-slot="v">Read Base64 Document returns the file as a base64 data URI for the backend to store.</div></li></ul>
+
   <div class="pg foot" data-slot="pg">17</div>
 </section>
 
-<section class="frame fmt-slide s-tall" data-palette="night" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">doc_generation · the canvas</div>
-  <h2 class="title" data-slot="title" data-max-lines="2">Ten nodes from <span class="kp">cache to file</span></h2>
-  <div class="window" data-slot="screenshot"><img src="img/p17-tall.png" alt=""></div>
-  <ul class="groups">
-    <li class="g"><div class="k" data-slot="k">1–2 · Read</div><div class="v" data-slot="v">Read Cache fetches the rows saved by export_query under the user and message ids. Set a Variable keeps them as output.</div></li>
-    <li class="g"><div class="k" data-slot="k">3–5 · Guard</div><div class="v" data-slot="v">If output contains SELECT, or is empty, the flow clears it and Stop ends the run. No file is made.</div></li>
-    <li class="g"><div class="k" data-slot="k">6–7 · Name</div><div class="v" data-slot="v">A small Claude Haiku model names the file in 2 to 5 words. Set a Variable saves it as doc_name.</div></li>
-    <li class="g"><div class="k" data-slot="k">8–9 · Build</div><div class="v" data-slot="v">Text holds the rows. Create File writes them to a .csv named from doc_name, username, chat_id and message_id.</div></li>
-    <li class="g"><div class="k" data-slot="k">10 · Return</div><div class="v" data-slot="v">Read Base64 Document returns the file as a base64 data URI for the backend to store.</div></li>
-  </ul>
+<section data-src="18" class="frame fmt-slide s-rows has-note" data-palette="dawn" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Summarizer · agent 5 of 5</div>
+  <h2 class="title" data-size="m" data-slot="title" data-max-lines="1">Long chats stay cheap: <span class="kp">old turns become a summary</span></h2>
+  <ul class="table"><li class="tr"><div class="lab" data-slot="lab">After turn 2</div><div class="txt" data-slot="txt"><span class="mono">Sent verbatim: T1 T2</span><br><span class="mono">Saved summary:</span> None yet. Nothing is old enough to fold in.</div></li><li class="tr"><div class="lab" data-slot="lab">After turn 3</div><div class="txt" data-slot="txt"><span class="mono">Sent verbatim: T2 T3</span><br><span class="mono">Saved summary:</span> T1 folded in: user analyses issued quantity at one site for the first quarter.</div></li><li class="tr"><div class="lab" data-slot="lab">After turn 4</div><div class="txt" data-slot="txt"><span class="mono">Sent verbatim: T3 T4</span><br><span class="mono">Saved summary:</span> T1 and T2 folded in: same scope, key totals kept, user wants a year-over-year view.</div></li></ul>
+  <div class="notes"><div class="nb"><div class="k" data-slot="k">Keeps</div><div class="v" data-slot="v">Goal, filters, exact numbers, conclusions, open questions, whether a chart or file was produced.</div></div><div class="nb"><div class="k" data-slot="k">Drops</div><div class="v" data-slot="v">Greetings, SQL, errors and retries, and anything a later message replaced.</div></div></div>
+
   <div class="pg foot" data-slot="pg">18</div>
 </section>
 
-<section class="frame fmt-slide s-flow has-note" data-palette="dawn" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">Summarizer · agent 5 of 5</div>
-  <h2 class="title" data-slot="title" data-max-lines="2">Long chats stay cheap: old turns <span class="kp">become a summary</span></h2>
-  <ul class="steps">
-    <li class="step"><div class="node">After turn 2</div><p class="cap" data-slot="cap">Sent verbatim: T1, T2<br>Saved summary: None yet. Nothing is old enough to fold in.</p></li>
-    <li class="step"><div class="node">After turn 3</div><p class="cap" data-slot="cap">Sent verbatim: T2, T3<br>Saved summary: T1 folded in: user analyses issued quantity at one site for the first quarter.</p></li>
-    <li class="step"><div class="node">After turn 4</div><p class="cap" data-slot="cap">Sent verbatim: T3, T4<br>Saved summary: T1 and T2 folded in: same scope, key totals kept, user wants a year-over-year view.</p></li>
-  </ul>
-  <div class="notes">
-    <div class="nb"><div class="k" data-slot="k">Keeps</div><div class="v" data-slot="v">Goal, filters, exact numbers, conclusions, open questions, whether a chart or file was produced.</div></div>
-    <div class="nb"><div class="k" data-slot="k">Drops</div><div class="v" data-slot="v">Greetings, SQL, errors and retries, and anything a later message replaced.</div></div>
-  </div>
+<section data-src="19" class="frame fmt-slide s-nodes has-note" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Summarizer · the canvas</div>
+  <h2 class="title" data-slot="title" data-max-lines="1">One node: <span class="kp">a summary rewriter</span></h2>
+  <ul class="rows"><li class="row"><div class="window"><img src="img/p19-1.png" alt=""></div></li><li class="row"><div class="lab" data-slot="lab">Inputs</div><div class="txt" data-slot="txt">summary, the one saved so far, and chat_history, the new messages to fold in.</div></li><li class="row"><div class="lab" data-slot="lab">Output</div><div class="txt" data-slot="txt">Only the rewritten summary: plain text, short bullets, under 300 words. It replaces the old one.</div></li><li class="row"><div class="lab" data-slot="lab">Called by</div><div class="txt" data-slot="txt">The backend, in the background after each answer. The orchestrator never calls it.</div></li></ul>
+  <div class="notes"><div class="nb"><div class="k" data-slot="k">Tip</div><div class="v" data-slot="v">The node has cache set to true. Every call has a different prompt, so it rarely hits, but turning it off is safer and matches the other agents.</div></div></div>
+
   <div class="pg foot" data-slot="pg">19</div>
 </section>
 
-<section class="frame fmt-slide s-nodes has-note" data-palette="night" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">Summarizer · the canvas</div>
-  <h2 class="title" data-slot="title" data-max-lines="1">One node: <span class="kp">a summary rewriter</span></h2>
-  <ul class="rows">
-    <li class="row"><div class="window"><img src="img/p19-node1.png" alt=""></div><div class="txt" data-slot="txt">Inputs<br>summary, the one saved so far, and chat_history, the new messages to fold in.</div></li>
-    <li class="row"><div class="lab" data-slot="lab">Output</div><div class="txt" data-slot="txt">Only the rewritten summary: plain text, short bullets, under 300 words. It replaces the old one.</div></li>
-    <li class="row"><div class="lab" data-slot="lab">Called by</div><div class="txt" data-slot="txt">The backend, in the background after each answer. The orchestrator never calls it.</div></li>
-  </ul>
-  <div class="notes">
-    <div class="nb"><div class="k" data-slot="k">Tip</div><div class="v" data-slot="v">The node has cache set to true. Every call has a different prompt, so it rarely hits, but turning it off is safer and matches the other agents.</div></div>
-  </div>
+<section data-src="20" class="frame fmt-slide s-flow has-note" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">The user experience</div>
+  <h2 class="title" data-slot="title" data-max-lines="1">What the user sees, <span class="kp">step by step</span></h2>
+  <ul class="steps"><li class="step"><div class="node">Ask<small>1</small></div><p class="cap" data-slot="cap">Type a question in plain English</p></li><li class="step"><div class="node">Watch<small>2</small></div><p class="cap" data-slot="cap">A live label names each agent step as it starts</p></li><li class="step"><div class="node">Read<small>3</small></div><p class="cap" data-slot="cap">Markdown answer, then the chart</p></li><li class="step"><div class="node">Download<small>4</small></div><p class="cap" data-slot="cap">A CSV or XLSX button appears when the file is stored</p></li><li class="step"><div class="node">Report<small>5</small></div><p class="cap" data-slot="cap">Bug or bad-answer buttons alert the team in Slack</p></li></ul>
+  <div class="notes"><div class="nb"><div class="k" data-slot="k">Why the file comes later</div><div class="v" data-slot="v">The answer is shown as soon as it is ready. The page then checks for the file name, and the button appears a few seconds after, once the backend has stored the file.</div></div></div>
+
   <div class="pg foot" data-slot="pg">20</div>
 </section>
 
-<section class="frame fmt-slide s-flow has-note" data-palette="dawn" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">The user experience</div>
-  <h2 class="title" data-slot="title" data-max-lines="2">What the user sees, <span class="kp">step by step</span></h2>
-  <ul class="steps">
-    <li class="step"><div class="node">Ask<small>1</small></div><p class="cap" data-slot="cap">Type a question in plain English</p></li>
-    <li class="step"><div class="node">Watch<small>2</small></div><p class="cap" data-slot="cap">A live label names each agent step as it starts</p></li>
-    <li class="step"><div class="node">Read<small>3</small></div><p class="cap" data-slot="cap">Markdown answer, then the chart</p></li>
-    <li class="step"><div class="node">Download<small>4</small></div><p class="cap" data-slot="cap">A CSV or XLSX button appears when the file is stored</p></li>
-    <li class="step"><div class="node">Report<small>5</small></div><p class="cap" data-slot="cap">Bug or bad-answer buttons alert the team in Slack</p></li>
-  </ul>
-  <div class="notes">
-    <div class="nb"><div class="k" data-slot="k">Why the file comes later</div><div class="v" data-slot="v">The answer is shown as soon as it is ready. The page then checks for the file name, and the button appears a few seconds after, once the backend has stored the file.</div></div>
-  </div>
-  <div class="pg foot" data-slot="pg">21</div>
-</section>
-
-<section class="frame fmt-slide s-rows has-ask" data-palette="night" data-texture="silk">
+<section data-src="21" class="frame fmt-slide s-rows has-ask" data-palette="dawn" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">Worked example</div>
   <h2 class="title" data-slot="title" data-max-lines="1">One question, <span class="kp">traced through the agents</span></h2>
   <div class="ask" data-slot="ask">Which items are used at more than one location?</div>
-  <ul class="table">
-    <li class="tr"><div class="lab" data-slot="lab">orchestrator</div><div class="txt" data-slot="txt">Loads the data dictionary and asks SQL_generator.</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">SQL_generator</div><div class="txt" data-slot="txt"><code data-slot="code">SELECT item_number, description1, COUNT(DISTINCT site_code) AS site_count, string_agg(DISTINCT site_code, ', ') AS sites FROM turtle_chatbot.mv_everything WHERE customer_id = 1 GROUP BY item_number, description1 HAVING COUNT(DISTINCT site_code) &gt; 1 ORDER BY site_count DESC LIMIT 500;</code></div></li>
-    <li class="tr"><div class="lab" data-slot="lab">export_query</div><div class="txt" data-slot="txt">Runs it, cleans quotes, rejects SQL text, caches the rows.</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">answer LLM</div><div class="txt" data-slot="txt">A table of the items, two or three insights, no chart unless asked.</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">doc_generation</div><div class="txt" data-slot="txt">items_used_at_multiple_sites becomes the Download CSV button.</div></li>
-  </ul>
+  <ul class="table"><li class="tr"><div class="lab" data-slot="lab">orchestrator</div><div class="txt" data-slot="txt">Loads the data dictionary and asks SQL_generator.</div></li><li class="tr"><div class="lab" data-slot="lab">SQL_generator</div><div class="txt" data-slot="txt"><code data-slot="code">SELECT item_number, description1, COUNT(DISTINCT site_code) AS site_count, string_agg(DISTINCT site_code, ', ') AS sites FROM turtle_chatbot.mv_everything WHERE customer_id = 1 GROUP BY item_number, description1 HAVING COUNT(DISTINCT site_code) &gt; 1 ORDER BY site_count DESC LIMIT 500;</code></div></li><li class="tr"><div class="lab" data-slot="lab">export_query</div><div class="txt" data-slot="txt">Runs it, cleans quotes, rejects SQL text, caches the rows.</div></li><li class="tr"><div class="lab" data-slot="lab">answer LLM</div><div class="txt" data-slot="txt">A table of the items, two or three insights, no chart unless asked.</div></li><li class="tr"><div class="lab" data-slot="lab">doc_generation</div><div class="txt" data-slot="txt">items_used_at_multiple_sites becomes the Download CSV button.</div></li></ul>
+
+  <div class="pg foot" data-slot="pg">21</div>
+</section>
+
+<section data-src="22" class="frame fmt-slide s-rows" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Safeguards</div>
+  <h2 class="title" data-slot="title" data-max-lines="1">Six layers keep <span class="kp">answers honest</span></h2>
+  <ul class="table"><li class="tr"><div class="lab" data-slot="lab">Scoped data</div><div class="txt" data-slot="txt">Chat and message queries filter by the owning user. Customer scope comes from the user row.</div></li><li class="tr"><div class="lab" data-slot="lab">Checked columns</div><div class="txt" data-slot="txt">SQL uses only dictionary columns of the right view and type.</div></li><li class="tr"><div class="lab" data-slot="lab">SQL-text guard</div><div class="txt" data-slot="txt">If the database echoes the query, it is blanked and retried, never cached.</div></li><li class="tr"><div class="lab" data-slot="lab">Validated charts</div><div class="txt" data-slot="txt">A spec that breaks a rule is dropped. No generated code runs.</div></li><li class="tr"><div class="lab" data-slot="lab">Content filters</div><div class="txt" data-slot="txt">Every answer passes through the profanity and PII nodes.</div></li><li class="tr"><div class="lab" data-slot="lab">No invention</div><div class="txt" data-slot="txt">The analyst reads only the returned rows. Empty data gets a fixed sentence.</div></li></ul>
+
   <div class="pg foot" data-slot="pg">22</div>
 </section>
 
-<section class="frame fmt-slide s-rows" data-palette="dawn" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">Safeguards</div>
-  <h2 class="title" data-slot="title" data-max-lines="1">Six layers keep <span class="kp">answers honest</span></h2>
-  <ul class="table">
-    <li class="tr"><div class="lab" data-slot="lab">Scoped data</div><div class="txt" data-slot="txt">Chat and message queries filter by the owning user. Customer scope comes from the user row.</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Checked columns</div><div class="txt" data-slot="txt">SQL uses only dictionary columns of the right view and type.</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">SQL-text guard</div><div class="txt" data-slot="txt">If the database echoes the query, it is blanked and retried, never cached.</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Validated charts</div><div class="txt" data-slot="txt">A spec that breaks a rule is dropped. No generated code runs.</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">Content filters</div><div class="txt" data-slot="txt">Every answer passes through the profanity and PII nodes.</div></li>
-    <li class="tr"><div class="lab" data-slot="lab">No invention</div><div class="txt" data-slot="txt">The analyst reads only the returned rows. Empty data gets a fixed sentence.</div></li>
-  </ul>
-  <div class="pg foot" data-slot="pg">23</div>
-</section>
-
-<section class="frame fmt-slide s-statement" data-palette="night" data-texture="ribbon">
+<section data-src="23" class="frame fmt-slide s-statement" data-palette="night" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">The whole workflow in four words</div>
   <h2 class="headline" data-slot="headline" data-max-lines="3">Ask. Query. Answer. <span class="kp">Export.</span></h2>
   <p class="sub" data-slot="sub" data-max-lines="2">Five agents, one contract: only the rows the database returned ever reach the user.</p>
   <div class="logo"></div>
-  <div class="pg foot" data-slot="pg">24</div>
+  <div class="pg foot" data-slot="pg">23</div>
 </section>
-
 </body></html>

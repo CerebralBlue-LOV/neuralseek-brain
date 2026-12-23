@@ -1,0 +1,49 @@
+p1: none
+p2: none
+p3:
+  Chat UI > Flask API
+  Flask API > orchestrator
+  orchestrator > Answer + chart
+  orchestrator > SQL_generator [question]
+  SQL_generator > export_query
+  export_query > Answer + chart [rows]
+  Flask API > After the answer · background jobs [after the answer]
+p4: none
+p5: image
+p6: none
+p7:
+  Send To LLM > Set a Variable
+p8:
+  SQL_generator > Contains SELECT?
+  Contains SELECT? > YES · data question
+  Contains SELECT? > NO · plain-text reply
+p9: none
+p10:
+  Run SQL > Clean quotes
+  Clean quotes > SQL guard
+  SQL guard > Empty?
+  Empty? > Cache + return [rows]
+  Empty? > Run SQL [Empty result: ask SQL_generator for a new query (max 3 loops)]
+p11: image
+p12: none
+p13:
+  LLM writes a spec > Backend validates
+  Backend validates > Browser draws it
+p14: none
+p15: none
+p16:
+  readCacheKey > Guard
+  Guard > Name it
+  Name it > createFile
+  createFile > readB64Doc
+p17: image
+p18: none
+p19: none
+p20:
+  Ask > Watch
+  Watch > Read
+  Read > Download
+  Download > Report
+p21: none
+p22: none
+p23: none

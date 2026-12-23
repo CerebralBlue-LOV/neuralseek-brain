@@ -27,3 +27,6 @@ Thumbs.db
 # Sensitive — never commit raw call transcripts (kept locally at ~/Desktop/NeuralSeek_Private_Backup/)
 Raw Call Transcripts/
 **/Raw Call Transcripts/
+
+# Python
+__pycache__/

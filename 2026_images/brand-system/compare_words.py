@@ -14,6 +14,10 @@ Rules (Francy, 2026-12-21): a remake may only drop decoration. Any changed, rewr
 Two checks (v3): (1) WORD COUNT, the one that fails: every source word must appear in the deck the same number of times (changed, added,
 repeated or dropped words are listed with the source page). pdftotext reads multi-column pages row by row, so (2) ORDER is only a warning
 (--strict-order makes it fail). The page number at the end of each source page is ignored.
+PAGE BY PAGE (v4, 2026-12-23): when every <section> of the deck has data-src="N" (source page), each page is compared only with its own slides,
+so a change cannot hide behind the same word on another page. Pages whose slide shows a capture (.window img) are found automatically:
+their words may be missing from the text, and are listed as REVIEW so that a person checks that the capture shows them. --image-pages is then ignored.
+dropped.txt and allow-added.txt accept "p9: phrase" to limit a line to one page (once).
 Exit code 1 if the word count check fails. Prints the source page, the old words and the new words.
 """
 import argparse, collections, difflib, pathlib, re, subprocess, sys, unicodedata
@@ -63,6 +67,90 @@ def deck_words(path):
     return [(w, n) for n, s in enumerate(slides, 1) for w in norm(s)]
 
 
+def read_phrases(path):
+    """[(page or None, words)] from a file with one phrase per line; "p9: phrase" limits it to page 9."""
+    out = []
+    for l in (pathlib.Path(path).read_text(encoding="utf-8").splitlines() if path else []):
+        m = re.match(r"\s*p(\d+)\s*:\s*(.*)", l)
+        ws = norm(m.group(2) if m else l)
+        if ws: out.append((int(m.group(1)) if m else None, ws))
+    return out
+
+
+def deck_pages(path):
+    """[(slide, source page or None, words, has capture, text blocks)]"""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": 2100, "height": 2200})
+        pg.goto(pathlib.Path(path).resolve().as_uri(), wait_until="networkidle")
+        r = pg.evaluate("""() => { document.querySelectorAll('.foot').forEach(e => e.style.display = 'none');
+            document.querySelectorAll('.frame small').forEach(e => e.append(' '));
+            return [...document.querySelectorAll('.frame')].map((f, i) => [i + 1, f.dataset.src ? +f.dataset.src : null, f.innerText.replace(/\\u00a0/g, ' '), !!f.querySelector('.window img, .dn.ui img'),
+              [...f.querySelectorAll('[data-slot]:not(.foot):not(.window)')].map(e => e.innerText)]); }""")
+        b.close()
+    return [(n, s, norm(t), im, bl) for n, s, t, im, bl in r]
+
+
+def by_page(a, slides):
+    src = collections.defaultdict(list)
+    for w, n, _ in source_words(a.source, set()):
+        src[n].append((w, n, False))
+    total = max(src) if src else 0
+    fails, review = 0, []
+    for n in sorted({s[1] for s in slides} - set(range(1, total + 1))):
+        print(f"p{n}: the source has no such page (data-src)."); fails += 1
+    dropped, allowed = read_phrases(a.dropped), read_phrases(a.allow_added)
+    used, bad_sent = set(), []
+    for n in range(1, total + 1):
+        mine = [s for s in slides if s[1] == n]
+        if not mine:
+            print(f"p{n}: MISSING PAGE, no slide has data-src=\"{n}\"."); fails += 1; continue
+        words = src[n]
+        for k, (pg, ph) in enumerate(dropped):
+            if pg in (None, n):
+                cut = remove_phrases(words, [ph]) if pg is None else remove_once(words, ph)
+                if len(cut) != len(words): used.add(k)
+                words = cut
+        ok = collections.Counter(w for pg, ph in allowed if pg in (None, n) for w in ph)
+        want, got = collections.Counter(w for w, _, _ in words), collections.Counter(w for s in mine for w in s[2])
+        # a hyphen at a line end or a missing space in the PDF joins two words ("yearover year"): accept the same letters
+        miss, extra = want - got, got - want - ok
+        if miss and extra and sorted("".join(miss.elements())) == sorted("".join(extra.elements())): miss = extra = collections.Counter()
+        at = "slide " + ", ".join(str(s[0]) for s in mine)
+        # pages with a capture: a changed word can hide behind a word of the capture, so every sentence must exist as it is on the page
+        for s in mine:
+            if not s[3]: continue
+            here = [" " + " ".join(norm(t)) + " " for t in page_texts(a.source, n)] + [" " + " ".join(ph) + " " for pg, ph in allowed if pg in (None, n)]
+            for b in s[4]:
+                for sent in re.split(r"(?<=[.:?!])\s+|\n+", b):
+                    q = " ".join(norm(sent))
+                    if q and not any(f" {q} " in h for h in here): print(f"p{n} (slide {s[0]}) NOT ON THE PAGE AS WRITTEN: {sent.strip()}"); bad_sent.append(n)
+        if extra: print(f"p{n} ({at}) ADDED: " + " ".join(sorted(extra.elements()))); fails += 1
+        if miss and any(s[3] for s in mine): review.append((n, at, " ".join(miss.elements())))
+        elif miss: print(f"p{n} ({at}) MISSING: " + " ".join(miss.elements())); fails += 1
+    for k, (pg, ph) in enumerate(dropped):
+        if k not in used: print(f"WARN: dropped phrase not found in the source: {' '.join(ph)}")
+    for n, at, ws in review: print(f"REVIEW p{n} ({at}): these words must be readable in the capture: {ws[:400]}")
+    print(f"compared page by page: {total} source pages, {len(slides)} slides, {fails} pages with differences")
+    if fails or bad_sent:
+        print("FAIL: the deck does not keep the source words. Restore the source text, or list real decoration drops in dropped.txt.")
+        sys.exit(1)
+    print("OK: every page keeps its words and nothing was added.")
+
+
+def page_texts(path, n):
+    p = pathlib.Path(path)
+    if p.suffix.lower() != ".pdf": return [p.read_text(encoding="utf-8").split("\f")[n - 1]]
+    return [subprocess.run(["pdftotext", *o, "-f", str(n), "-l", str(n), str(p), "-"], capture_output=True, text=True, check=True).stdout for o in ([], ["-layout"], ["-raw"])]
+
+
+def remove_once(words, ph):
+    for i in range(len(words) - len(ph) + 1):
+        if [w for w, _, _ in words[i:i + len(ph)]] == ph: return words[:i] + words[i + len(ph):]
+    return words
+
+
 def phrases_to_words(path):
     if not path:
         return []
@@ -90,6 +178,10 @@ def main():
     ap.add_argument("--allow-added")
     ap.add_argument("--strict-order", action="store_true")
     a = ap.parse_args()
+    slides = deck_pages(a.deck)
+    if slides and all(s[1] for s in slides):
+        return by_page(a, slides)
+    print("WARN: add data-src=\"N\" (source page) to every <section> to compare page by page.")
     image_pages = {int(x) for x in a.image_pages.split(",") if x.strip()}
     src = source_words(a.source, image_pages)
     deck = deck_words(a.deck)

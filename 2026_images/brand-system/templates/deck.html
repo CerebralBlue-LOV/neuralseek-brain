@@ -4,6 +4,7 @@
 <meta name="ns-template" content="deck">
 <meta name="ns-output" content="pdf">
 <link rel="stylesheet" href="../tokens/brand.css">
+<script src="../tokens/deck.js"></script>
 <style>
 /* LOCKED LAYOUT. Do not edit. Duplicate, reorder or delete whole <section> slides; change only text in [data-slot]. */
 .fmt-slide .eyebrow{position:absolute;left:120px;top:100px;font-size:20px}
@@ -15,6 +16,11 @@
 .fmt-slide .body li::before{content:'';position:absolute;left:0;top:.62em;width:14px;height:2px;background:var(--kp)}
 /* deck grid: none. No hairlines and no + markers in decks (Francy, 2026-12-21) */
 .fmt-slide .grid{display:none}
+/* mAIstro keeps its spelling in uppercase labels (deck.js adds the class) */
+.fmt-slide .nc{text-transform:none}
+/* title sizes: m or s when the title must fit in one line (check_deck.py --fix sets it) */
+.fmt-slide .title[data-size=m]{font-size:60px;width:1680px}
+.fmt-slide .title[data-size=s]{font-size:52px;width:1680px}
 /* cover */
 .s-cover{--scrim:linear-gradient(90deg,rgba(var(--s),var(--sa)) 0%,rgba(var(--s),calc(var(--sa)*.7)) 55%,rgba(var(--s),0) 85%)}
 .s-cover .copy{position:absolute;left:120px;top:300px;width:1180px}
@@ -56,22 +62,44 @@
   font:500 32px/1.2 var(--font-body);color:var(--fg)}
 .s-flow .node small{display:block;margin-top:8px;font:500 20px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
 .s-flow .step:not(:last-child) .node::after{content:'';position:absolute;left:100%;top:50%;width:56px;height:2px;background:var(--wire)}
+/* arrowhead of the flow wire */
+.s-flow .step:not(:last-child) .node::before{content:'';position:absolute;right:-56px;top:50%;margin-top:-7px;border:solid transparent;border-width:8px 0 8px 14px;border-left-color:var(--fg)}
+.s-flow .tiers .step:not(:last-child) .node::before{right:-120px}
 .s-flow .node.hl{background:var(--btn-bg);border-color:transparent;color:var(--btn-fg)}
 .s-flow .node.hl small{color:inherit;opacity:.85}
 .s-flow .cap{margin-top:28px;font-size:26px;line-height:1.35;color:var(--fg)}
 /* two tiers: 4 columns, up to 4 steps per tier (8 in total). Read left to right, then the second tier.
-   .grp = dashed group of 2 steps inside a tier (spans 2 columns), label in .bound-label.
    small.edge = label on the wire to the NEXT step (two short lines max, about 9 characters each). */
 .s-flow .tiers{position:absolute;left:120px;right:120px;top:310px;display:flex;flex-direction:column;gap:104px}
 .s-flow .tiers .steps{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:120px}
 .s-flow .tiers .node{height:120px}
 .s-flow .tiers .cap{margin-top:16px;font-size:24px;line-height:1.3}
 .s-flow .tiers .step:not(:last-child) .node::after{width:120px}
-.s-flow .tiers .step:has(+ .grp) .node::after{width:104px}
-.s-flow .tiers .step:has(+ .grp) .edge{width:112px}
-.s-flow .tiers .grp{grid-column:span 2;align-self:start;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:120px;margin:-64px -24px -24px -8px;padding:64px 24px 24px 8px;border:2px dashed var(--dash);border-radius:16px;background:rgba(var(--s),.55)}
-.s-flow .tiers .grp .bound-label{left:28px;top:24px}
-.s-flow .edge{position:absolute;left:100%;top:12px;width:120px;text-align:center;font:500 18px/1.15 var(--font-mono);letter-spacing:.04em;text-transform:none;color:var(--fg);z-index:2}
+.s-flow .edge{position:absolute;left:100%;top:12px;width:56px;text-align:center;font:500 18px/1.15 var(--font-mono);letter-spacing:.04em;text-transform:none;color:var(--fg);z-index:2}
+.s-flow .tiers .edge{width:120px}
+/* diagram: boxes joined by arrows that are NOT one straight line: branches (YES / NO), returns, two arrows out of one box, dashed groups.
+   Nodes .dn: data-id, data-at="column,row" (row may be 1.5 to sit between two rows), .nm name, optional <small> source number, optional p caption. check_deck.py --fix picks the highlighted node (.hl).
+   Real UI: <div class="dn ui" data-id data-at><img src alt="exact node name"></div>.
+   Wires .dw: data-from, data-to, optional label text. Class dash = dashed wire. Class back = return arrow under the row.
+   Group .dgrp: data-id, data-has="7 8", label text. A wire may start or end at a group.
+   deck.js places everything and draws ONLY the wires declared here: one .dw per arrow on the source page. Never write positions by hand. Night or Dawn. */
+.s-diagram{--dash:color-mix(in srgb,var(--fg) 45%,transparent);--wire:color-mix(in srgb,var(--fg) 75%,transparent)}
+.frame.s-diagram{--scrim:linear-gradient(rgba(var(--s),.38),rgba(var(--s),.38))}
+.s-diagram .title{position:absolute;left:120px;top:150px;width:1500px;font-size:64px}
+.s-diagram .dn{position:absolute;padding:20px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2;
+  background:linear-gradient(rgba(var(--s),.62),rgba(var(--s),.62)),var(--glass-bg);border:1px solid var(--glass-bd);border-radius:12px}
+.s-diagram .dn .nm{font:500 28px/1.2 var(--font-body);color:var(--fg)}
+.s-diagram .dn small{margin-right:10px;font:500 22px/1 var(--font-mono);color:var(--fg2)}
+.s-diagram .dn p{margin-top:8px;font-size:24px;line-height:1.3;color:var(--fg);text-wrap:balance}
+/* .ui = a real node crop as a diagram node (<img alt="node name">), Night only */
+.s-diagram .dn.ui{padding:0;border:0;background:none}
+.s-diagram .dn.ui img{display:block;width:100%;border-radius:8px}
+.s-diagram .dn.hl{background:var(--btn-bg);border-color:transparent}
+.s-diagram .dn.hl .nm,.s-diagram .dn.hl small,.s-diagram .dn.hl p{color:var(--btn-fg)}
+.s-diagram .dgrp{position:absolute;padding:16px 24px;border:2px dashed var(--dash);border-radius:16px;background:rgba(var(--s),.68);font:500 20px/1.2 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--kp)}
+.s-diagram .dsvg{position:absolute;left:0;top:0;overflow:visible;z-index:1;fill:none;stroke:var(--wire);stroke-width:2}
+.s-diagram .dsvg .hd{fill:var(--fg);stroke:none}
+.s-diagram .dw{position:absolute;z-index:3;padding:2px 6px;border-radius:4px;background:rgba(var(--s),.6);font:500 20px/1.25 var(--font-mono);font-style:normal;color:var(--fg);white-space:nowrap}
 /* bignum: one or two giant lines over the texture (like 3 weeks to 13 min) */
 .s-bignum{--scrim:linear-gradient(90deg,rgba(var(--s),var(--sa)) 0%,rgba(var(--s),calc(var(--sa)*.6)) 55%,rgba(var(--s),0) 85%)}
 .s-bignum .big{position:absolute;left:120px;top:280px;width:1500px;font-family:var(--font-display);font-weight:600;letter-spacing:-.04em;line-height:1;font-size:220px;color:var(--fg)}
@@ -104,8 +132,10 @@
 .s-nodes{--scrim:linear-gradient(90deg,rgba(var(--s),.7) 0%,rgba(var(--s),.45) 60%,rgba(var(--s),.2) 100%)}
 .s-nodes .title{position:absolute;left:120px;top:140px;width:1500px;font-size:64px}
 .s-nodes .rows{position:absolute;left:120px;right:120px;top:270px;list-style:none}
-.s-nodes .row{display:grid;grid-template-columns:600px 1fr;gap:56px;align-items:center;border-top:1px solid var(--line);padding:14px 0;min-height:104px}
-.s-nodes .row .window{height:76px}
+.s-nodes .row{display:grid;grid-template-columns:560px 1fr;gap:56px;align-items:center;border-top:1px solid var(--line);padding:10px 0;min-height:108px}
+/* the crop is the node alone, edge to edge (any width): shown whole, never padded and never cut */
+.s-nodes .row .window{height:88px;border:0;border-radius:0;background:none;overflow:visible}
+.s-nodes .row .window img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 .s-nodes .row .txt{font-size:28px;line-height:1.3;color:var(--fg2)}
 /* canvas: ONE wide real capture (mAIstro canvas, flow, long diagram) across the full width, never cropped, never stretched.
    Night only. Title 1 line + optional 1 line caption. If the capture is too tall for this band, use 2 canvas slides (left half / right half of the SAME capture). */
@@ -115,7 +145,7 @@
 .s-canvas .window{position:absolute;left:96px;right:96px;top:330px;height:600px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:0;overflow:visible}
 .s-canvas .window img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border:1px solid var(--win-bd);border-radius:8px;background:#fff}
 /* rows: table of rows, mono label left + text right (worked examples, safeguards, glossaries). Max 8 rows (6 with .ask). No UI crops, so Night or Dawn.
-   .ask = optional boxed line under the title (a question, a query). Inside .txt a <code> block is allowed (mono, 24 px). */
+   .ask = optional boxed line under the title (a question, a query, or the heading of the table). Inside .txt a <code> block is allowed (mono, 24 px). */
 .s-rows{--scrim:linear-gradient(rgba(var(--s),.6),rgba(var(--s),.6))}
 .s-rows .title{position:absolute;left:120px;top:150px;width:1500px;font-size:64px}
 .s-rows .ask{position:absolute;left:120px;right:120px;top:270px;padding:18px 28px;border:2px solid var(--kp);border-radius:8px;font:500 28px/1.3 var(--font-mono);color:var(--fg)}
@@ -137,13 +167,15 @@
 .s-tall .g .k{font:500 20px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--kp)}
 .s-tall .g .v{margin-top:6px;font-size:24px;line-height:1.3;color:var(--fg)}
 /* notes: 1 to 3 text blocks at the foot of a flow, nodes, canvas or rows slide (callouts, "why", tips). Add class has-note to the slide.
-   .nb = optional .k label (mono) + .v text (24 px). Write literal numbers ("1. Reads...") in the text; list markers do not count as words. */
-.s-flow .notes,.s-nodes .notes,.s-canvas .notes,.s-rows .notes{position:absolute;left:120px;right:120px;bottom:130px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:28px}
+   .nb = optional .k label (mono) + .v text (24 px). Numbered steps: <ol start="1"> (list markers do not count as words). */
+.s-flow .notes,.s-nodes .notes,.s-canvas .notes,.s-rows .notes,.s-diagram .notes{position:absolute;left:120px;right:120px;bottom:130px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:28px}
 .notes .nb{padding:16px 24px;border-left:3px solid var(--kp);border-radius:0 8px 8px 0;background:rgba(var(--s),.55)}
 .notes .nb .k{font:500 20px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--kp)}
 .notes .nb .v{margin-top:6px;font-size:24px;line-height:1.3;color:var(--fg)}
 .notes .nb .v p+p,.notes .nb .v li+li{margin-top:4px}
 .notes .nb .v ul{list-style:none}
+.notes .nb .v ol{padding-left:34px}
+.notes .nb .v strong,.fmt-slide .txt strong{font-weight:500;color:var(--fg)}
 .s-flow.has-note .bound{top:290px}
 .s-flow.has-note .steps{top:320px}
 .s-flow.has-note .bound .steps{top:auto}
@@ -151,6 +183,7 @@
 .s-nodes.has-note .row{min-height:84px;padding:10px 0}
 .s-nodes .row .lab{font:500 26px/1.3 var(--font-mono);color:var(--kp)}
 .s-canvas.has-note .window{height:520px}
+.fmt-slide.s-canvas:has(.cap[data-max-lines="2"]) .window{top:370px;height:560px}
 .s-rows.has-note .tr{padding:12px 0}
 .s-rows .table:has(.tr:nth-child(7)) .tr{padding:8px 0}
 .s-rows .table:has(.tr:nth-child(7)) .tr .txt{font-size:26px}
@@ -159,8 +192,8 @@
 .s-close .copy{position:absolute;left:120px;top:340px;width:1300px}
 .s-close .headline{font-size:104px}
 .s-close .cta{font-size:32px;padding:26px 46px;margin-top:60px}
-/* Night and Dawn: lighter scrim on flow, canvas and rows so the texture keeps its brand color (Francy, 2026-12-21). 0.38 is the lowest flow value that passes the 4.5:1 contrast QA. */
-.frame.s-flow{--scrim:linear-gradient(rgba(var(--s),.38),rgba(var(--s),.38))}
+/* Night and Dawn: lighter scrim on flow, canvas and rows so the texture keeps its brand color (Francy, 2026-12-21). 0.42 is the lowest flow value that passes the 4.5:1 contrast QA with 3-line captions. */
+.frame.s-flow{--scrim:linear-gradient(rgba(var(--s),.42),rgba(var(--s),.42))}
 .frame.s-canvas{--scrim:linear-gradient(rgba(var(--s),.25),rgba(var(--s),.25))}
 .frame.s-rows{--scrim:linear-gradient(rgba(var(--s),.28),rgba(var(--s),.28))}
 </style></head>
@@ -169,13 +202,14 @@
   RULES: palettes Night and Dawn only, max 2 backgrounds per deck, no grain (deck textures have none).
   COLOR RHYTHM (Francy, 2026-12-21): about 70% Night, about 30% Dawn. First and last slide Night. Never more than 2 Dawn slides in a row.
   Night ONLY (they carry real product UI): shot, canvas, tall, nodes. Night by default: cover, section, statement, bignum, close.
-  Night or Dawn (no UI crops): flow, stats, rows, text. Dawn also: content, split. A diagram deck reaches 30% Dawn with flow, stats and rows.
-  SLIDE TYPES: cover, section, content, text, flow (3-5 steps in 1 row, 6-8 in 2 tiers), stats, rows (table of mono label + text),
+  Night or Dawn (no UI crops): flow, diagram, stats, rows, text. Dawn also: content, split.
+  Do not choose by hand: check_deck.py --fix sets palettes, page numbers, title sizes and the key phrase, the same way every time.
+  SLIDE TYPES: cover, section, content, text, flow (ONE straight chain: 3-5 steps in 1 row, 6-8 in 2 tiers), diagram (any other boxes and arrows), stats, rows (table of mono label + text),
   shot, canvas (wide capture, 2.2:1 or more), tall (capture under 2.2:1 + up to 5 text groups), nodes (max 6 rows), bignum, split, statement, close. Nothing else.
   A source deck that does not fit these types: ask the brand owner; never invent a layout.
   One idea per slide. Title max 2 lines. Body max 4 bullets of one line each. Body text 24 px minimum. One CTA, on the close slide.
-  Cover with a partner: keep .lockup and set the partner name or <img>. Without partner: delete the .lockup div.
-  Page numbers: update data-slot="pg" by hand (01, 02 ...).
+  Cover with a partner: keep .lockup and set the partner name or <img>. Without partner: keep the logo tile, delete .joiner and the partner tile.
+  data-src="3" on a <section> = page of the source deck that it remakes (required in remakes; the checks compare page by page).
 -->
 
 <section class="frame fmt-slide s-cover" data-palette="night" data-texture="silk">
@@ -206,7 +240,7 @@
   <div class="pg foot" data-slot="pg">03</div>
 </section>
 
-<section class="frame fmt-slide s-text" data-palette="dawn" data-texture="silk">
+<section class="frame fmt-slide s-text" data-palette="night" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">Safeguards</div>
   <h2 class="title" data-slot="title" data-max-lines="2">Six layers keep <span class="kp">answers honest</span></h2>
   <ul class="body" data-slot="body">
@@ -217,13 +251,13 @@
   <div class="pg foot" data-slot="pg">04</div>
 </section>
 
-<section class="frame fmt-slide s-flow has-note" data-palette="night" data-texture="silk">
+<section class="frame fmt-slide s-flow has-note" data-palette="dawn" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">The big picture</div>
   <h2 class="title" data-slot="title" data-max-lines="2">One question, <span class="kp">five agents</span></h2>
   <div class="bound"><div class="bound-label" data-slot="bound">Inside your perimeter</div><ul class="steps">
     <li class="step"><div class="node">Chat UI<small>1</small></div><p class="cap" data-slot="cap">React app sends the question</p></li>
     <li class="step"><div class="node">Flask API<small>2</small></div><p class="cap" data-slot="cap">Saves, streams, scopes to user</p></li>
-    <li class="step"><div class="node hl">orchestrator<small>3</small></div><p class="cap" data-slot="cap">Coordinates the other agents</p></li>
+    <li class="step"><div class="node">orchestrator<small>3</small></div><p class="cap" data-slot="cap">Coordinates the other agents</p></li>
     <li class="step"><div class="node">SQL_generator<small>4</small></div><p class="cap" data-slot="cap">Writes 3 PostgreSQL statements</p></li>
   </ul></div>
   <div class="notes">
@@ -233,29 +267,28 @@
   <div class="pg foot" data-slot="pg">05</div>
 </section>
 
-<section class="frame fmt-slide s-flow" data-palette="dawn" data-texture="silk">
-  <div class="eyebrow" data-slot="eyebrow">The big picture</div>
-  <h2 class="title" data-slot="title" data-max-lines="2">One question, <span class="kp">five agents</span></h2>
-  <div class="tiers">
-    <ul class="steps">
-      <li class="step"><div class="node">Chat UI<small>1</small></div><p class="cap" data-slot="cap">React app sends the question</p></li>
-      <li class="step"><div class="node">Flask API<small>2</small></div><p class="cap" data-slot="cap">Saves, streams, scopes to user</p></li>
-      <li class="step"><div class="node hl">orchestrator<small>3</small></div><small class="edge" data-slot="edge">question</small><p class="cap" data-slot="cap">Coordinates the other agents</p></li>
-      <li class="step"><div class="node">SQL_generator<small>4</small></div><p class="cap" data-slot="cap">Writes 3 PostgreSQL statements</p></li>
-    </ul>
-    <ul class="steps">
-      <li class="step"><div class="node">export_query<small>5</small></div><small class="edge" data-slot="edge">rows</small><p class="cap" data-slot="cap">Runs the SQL, retries, caches</p></li>
-      <li class="step"><div class="node">Answer + chart<small>6</small></div><small class="edge" data-slot="edge">after the answer</small><p class="cap" data-slot="cap">Text and chart return to chat</p></li>
-      <li class="grp"><div class="bound-label" data-slot="bound">After the answer · background jobs</div>
-        <div class="step"><div class="node">doc_generation<small>7</small></div><p class="cap" data-slot="cap">Builds the CSV or XLSX file</p></div>
-        <div class="step"><div class="node">Summarizer<small>8</small></div><p class="cap" data-slot="cap">Folds old turns into a summary</p></div>
-      </li>
-    </ul>
+<section class="frame fmt-slide s-diagram has-note" data-palette="night" data-texture="silk">
+  <div class="eyebrow" data-slot="eyebrow">Invoice agent</div>
+  <h2 class="title" data-slot="title" data-max-lines="1">Three checks, <span class="kp">then a person signs</span></h2>
+  <div class="dg" data-cols="4">
+    <div class="dn" data-id="1" data-at="1,1.5"><div class="nm" data-slot="nm"><small>1</small>Read invoice</div><p data-slot="cap">Extracts the fields</p></div>
+    <div class="dn hl" data-id="2" data-at="2,1.5"><div class="nm" data-slot="nm"><small>2</small>Match order</div><p data-slot="cap">Compares with the purchase order</p></div>
+    <div class="dn" data-id="3" data-at="3,1"><div class="nm" data-slot="nm"><small>3</small>Approve</div><p data-slot="cap">A person signs</p></div>
+    <div class="dn" data-id="4" data-at="3,2"><div class="nm" data-slot="nm"><small>4</small>Exception</div><p data-slot="cap">Goes to the queue</p></div>
+    <div class="dn" data-id="5" data-at="4,1"><div class="nm" data-slot="nm"><small>5</small>Pay</div><p data-slot="cap">Posts to the ledger</p></div>
+    <i class="dw" data-from="1" data-to="2"></i>
+    <i class="dw" data-from="2" data-to="3">match</i>
+    <i class="dw" data-from="2" data-to="4">no match</i>
+    <i class="dw" data-from="3" data-to="5"></i>
+    <i class="dw back dash" data-from="4" data-to="1">corrected invoice returns</i>
+  </div>
+  <div class="notes">
+    <div class="nb"><div class="k" data-slot="k">Every arrow is declared</div><div class="v" data-slot="v">One wire per arrow on the source page, no more and no less.</div></div>
   </div>
   <div class="pg foot" data-slot="pg">06</div>
 </section>
 
-<section class="frame fmt-slide s-stats" data-palette="night" data-texture="silk">
+<section class="frame fmt-slide s-stats" data-palette="dawn" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">The system at a glance</div>
   <h2 class="title" data-slot="title" data-max-lines="2">Ask in plain English. <span class="kp">Get an answer</span></h2>
   <ul class="stats">
@@ -301,8 +334,8 @@
   <div class="eyebrow" data-slot="eyebrow">Orchestrator · nodes 1 to 5</div>
   <h2 class="title" data-slot="title" data-max-lines="1">Setup: inputs, date and <span class="kp">data dictionary</span></h2>
   <ul class="rows">
-    <li class="row"><div class="window"><img src="../../Product%20Screenshots/maistro-editor/flow_seek.png" alt=""></div><div class="txt" data-slot="txt">Gathers the six inputs into one block.</div></li>
-    <li class="row"><div class="window"><img src="../../Product%20Screenshots/maistro-editor/flow_seek.png" alt=""></div><div class="txt" data-slot="txt">Adds today's date, so "last month" has a meaning.</div></li>
+    <li class="row"><div class="window"><img src="../examples-content/node-sample.png" alt=""></div><div class="txt" data-slot="txt">Gathers the six inputs into one block.</div></li>
+    <li class="row"><div class="window"><img src="../examples-content/node-sample.png" alt=""></div><div class="txt" data-slot="txt">Adds today's date, so "last month" has a meaning.</div></li>
     <li class="row"><div class="lab" data-slot="lab">What it returns</div><div class="txt" data-slot="txt">A data question gets exactly three SQL statements.</div></li>
   </ul>
   <div class="notes">
@@ -331,7 +364,7 @@
 </section>
 
 <section class="frame fmt-slide s-split" data-palette="dawn" data-texture="silk">
-  <div class="l"><div class="eyebrow" data-slot="eyebrow" style="position:absolute;left:120px;top:100px">Customer story</div>
+  <div class="l"><div class="eyebrow" data-slot="eyebrow">Customer story</div>
     <div class="who" data-slot="who">Fredericks Michael &amp; Co.<small>M&amp;A advisory · London, New York</small></div></div>
   <ul class="cards">
     <li class="card"><div class="k">Problem</div><div class="v" data-slot="v">Answers buried across a million emails.</div></li>
@@ -341,7 +374,7 @@
   <div class="pg foot" data-slot="pg">14</div>
 </section>
 
-<section class="frame fmt-slide s-statement" data-palette="night" data-texture="ribbon">
+<section class="frame fmt-slide s-statement" data-palette="night" data-texture="silk">
   <div class="eyebrow" data-slot="eyebrow">Customer result</div>
   <h2 class="headline" data-slot="headline" data-max-lines="3">Policy checks on <span class="kp">every agent run</span>, before anything reaches a customer</h2>
   <p class="sub" data-slot="sub" data-max-lines="2">Use only approved customer figures and quotes, with source.</p>

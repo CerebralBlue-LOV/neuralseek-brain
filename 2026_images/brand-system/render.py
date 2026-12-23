@@ -20,7 +20,7 @@ content.json (all keys optional):
 The script exits with code 1 if a QA check fails (fonts missing, text over its line limit,
 text overlapping the logo/screenshot, text outside the safe margin). Fix the copy, not the layout.
 """
-import argparse, json, pathlib, sys
+import argparse, json, pathlib, re, sys
 from playwright.sync_api import sync_playwright
 
 FILL_JS = """
@@ -76,7 +76,7 @@ QA_JS = """
     const logo = fr.querySelector('.logo:not(.glass .logo)');
     const L = logo ? logo.getBoundingClientRect() : null;
     fr.querySelectorAll('*').forEach(e => {
-      if (e.closest('.window,.logo,.foot,.eyebrow,small,.grid,.bound-label,.k')) return;
+      if (e.closest('.window,.logo,.foot,.eyebrow,small,.grid,.bound-label,.k,.dw,.dgrp')) return;
       const own = [...e.childNodes].filter(c => c.nodeType === 3 && c.textContent.trim()).map(c => c.textContent).join('');
       if (!own.trim()) return;
       const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), r = e.getBoundingClientRect();
@@ -90,12 +90,12 @@ QA_JS = """
   // Canvas and image legibility (added 2026-12-21)
   frames.forEach((fr, i) => {
     const n = 'frame ' + (i + 1);
-    fr.querySelectorAll('.window img').forEach(im => {
+    fr.querySelectorAll('.window img, .dn.ui img').forEach(im => {
       if (!im.naturalWidth) { issues.push(`${n}: image did not load (${im.getAttribute('src')}).`); return; }
       const r = im.getBoundingClientRect(), sc = r.width / im.naturalWidth;
       if (sc > 1.05) issues.push(`${n}: image is upscaled ${sc.toFixed(2)}x (blurry). Use the original capture or a crop at 2x or more.`);
       if (fr.classList.contains('s-canvas') && (r.width < 1100 || r.height < 330)) issues.push(`${n}: canvas shown at ${Math.round(r.width)}x${Math.round(r.height)} px (min 1100x330). Use a wider capture or split it into a left and a right half.`);
-      if (fr.dataset.palette === 'dawn' && /canvas|shot|nodes|tall/.test(fr.className)) issues.push(`${n}: canvas, tall, screenshots and node crops go on Night, not Dawn.`);
+      if (fr.dataset.palette === 'dawn' && /canvas|shot|nodes|tall|diagram/.test(fr.className)) issues.push(`${n}: canvas, tall, screenshots and node crops go on Night, not Dawn.`);
     });
   });
   // Deck rhythm: Night default, Dawn only as a break (added 2026-12-21)
@@ -124,7 +124,7 @@ QA_JS = """
     if (fr.classList.contains('s-rows') && fr.querySelectorAll('.table > .tr').length > (fr.querySelector('.ask') ? 6 : 8)) issues.push(`${n}: rows has too many rows (max 8, or 6 with an .ask line).`);
     if (fr.querySelectorAll('.notes > .nb').length > 3) issues.push(`${n}: notes has more than 3 blocks.`);
     if (fr.querySelector('.notes') && !fr.classList.contains('has-note')) issues.push(`${n}: slide has .notes but not the has-note class.`);
-    if (fr.querySelector('.notes') && !/s-(flow|nodes|canvas|rows)/.test(fr.className)) issues.push(`${n}: notes only go on flow, nodes, canvas or rows slides.`);
+    if (fr.querySelector('.notes') && !/s-(flow|diagram|nodes|canvas|rows)/.test(fr.className)) issues.push(`${n}: notes only go on flow, diagram, nodes, canvas or rows slides.`);
     if (fr.classList.contains('s-tall') && fr.querySelectorAll('.groups > .g').length > 5) issues.push(`${n}: tall has more than 5 text groups (max 5). See START_HERE 3b for the two-slide rule.`);
     fr.querySelectorAll('.s-canvas .window img, .s-tall .window img').forEach(im => {
       if (!im.naturalWidth) return;
@@ -132,16 +132,34 @@ QA_JS = """
       if (fr.classList.contains('s-canvas') && a < 2.2) issues.push(`${n}: capture is ${a.toFixed(2)}:1; a canvas slide needs 2.2:1 or wider. Use a tall slide.`);
       if (fr.classList.contains('s-tall') && a >= 2.2) issues.push(`${n}: capture is ${a.toFixed(2)}:1 (wide). Use a canvas slide, it fills the full width.`);
     });
-    const win = fr.querySelector('.s-tall .window img'); // tall images must not be upscaled either (checked above) 
+    // Diagrams and node crops (added 2026-12-23)
+    if (fr.classList.contains('s-diagram')) {
+      if (!fr.querySelector('.dg')) issues.push(`${n}: diagram slide without a .dg block.`);
+      if (fr.querySelectorAll('.dn').length > 10) issues.push(`${n}: diagram has more than 10 nodes. Ask the brand owner.`);
+      if (fr.querySelectorAll('.dn.hl').length > 1) issues.push(`${n}: diagram has more than one highlighted node.`);
+    }
+    if (fr.classList.contains('s-nodes')) fr.querySelectorAll('.row .window img').forEach(im => {
+      if (!im.naturalWidth) return;
+      const src = im.getAttribute('src'), a = im.naturalWidth / im.naturalHeight;
+      if (a < 3 || a > 12) issues.push(`${n}: node crop ${src} is ${a.toFixed(1)}:1. Crop the node alone, edge to edge (crop_ui.py).`);
+    });
+    // Notes never touch the content above them
+    const nt = fr.querySelector('.notes');
+    if (nt) { const top = nt.getBoundingClientRect().top; fr.querySelectorAll('.step,.row,.tr,.dn,.window img').forEach(e => { if (e.getBoundingClientRect().bottom > top + 1) issues.push(`${n}: content runs into the notes.`); }); }
   });
-  return issues;
+  // Deck script (tokens/deck.js): diagrams, wires, labels
+  if (document.querySelector('meta[name=ns-template][content=deck]')) {
+    if (!window.__nsDeck) issues.push('deck: tokens/deck.js did not run. Keep the <script> line of the template and its relative path.');
+    else issues.push(...window.__nsDeck.issues);
+  }
+  return [...new Set(issues)];
 }
 """
 
 CONTRAST_JS = """
 () => [...document.querySelectorAll('.frame')].map((fr, i) => {
   const R = fr.getBoundingClientRect();
-  const items = [...fr.querySelectorAll('small, .s-flow .cap, .s-flow .bound-label')].filter(e => e.offsetParent !== null && e.textContent.trim()).map(e => {
+  const items = [...fr.querySelectorAll('small, .s-flow .cap, .s-flow .bound-label, .s-diagram .dn p, .s-diagram .dw, .s-diagram .dgrp')].filter(e => e.offsetParent !== null && e.textContent.trim()).map(e => {
     const r = e.getBoundingClientRect(), c = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number);
     return { text: e.textContent.trim().slice(0, 24), x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height, rgb: c.slice(0, 3), a: c.length > 3 ? c[3] : 1 };
   });
@@ -185,6 +203,23 @@ def contrast_issues(pg, min_ratio=4.5):
     return out
 
 
+def locked_issues(src):
+    """Decks: the layout is locked. No style= attributes, no extra CSS, same <style> block as templates/deck.html."""
+    html = src.read_text(encoding="utf-8")
+    if 'name="ns-template" content="deck"' not in html:
+        return []
+    out = []
+    frames = re.findall(r'<section\s[^>]*class="frame.*?</section>', html, re.S)
+    for i, f in enumerate(frames, 1):
+        for st in re.findall(r"<[^>]*\sstyle\s*=\s*[\"']([^>]*?)[\"'][\s>]", f):
+            out.append(f"frame {i}: inline style '{st}' is not allowed (locked layout). Remove it; use check_deck.py --fix for title sizes.")
+    css = lambda h: ["".join(c.split()) for c in re.findall(r"<style[^>]*>(.*?)</style>", h, re.S)]
+    ref = pathlib.Path(__file__).resolve().parent / "templates" / "deck.html"
+    if ref.exists() and css(html) != css(ref.read_text(encoding="utf-8")):
+        out.append("deck: the <style> block is not the one in templates/deck.html (edited, extra CSS or an old template). Copy the current block; never edit it.")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("html")
@@ -203,8 +238,11 @@ def main():
         pg.goto(src.as_uri(), wait_until="networkidle")
         if content: pg.evaluate(FILL_JS, content)
         pg.evaluate("document.fonts.ready")
+        if pg.evaluate("!!document.querySelector('script[src*=\"deck.js\"]')"):
+            try: pg.wait_for_function("window.__nsDeck", timeout=5000)
+            except Exception: pass  # reported by the QA
         pg.wait_for_timeout(300)
-        issues = [] if a.no_qa else pg.evaluate(QA_JS)
+        issues = [] if a.no_qa else locked_issues(src) + pg.evaluate(QA_JS)
         if not a.no_qa: issues += contrast_issues(pg)
         for s in issues: print("QA:", s)
         want_pdf = a.pdf or pg.evaluate("!!document.querySelector('meta[name=ns-output][content=pdf]')")
